@@ -84,9 +84,27 @@ it('uses a total when internal/external requirements are disabled and handles mi
 it('counts received shoutouts with the same name/tag matching as the Shoutouts page', () => {
   const all = [
     { receiver: 'CLÉMENT ROZÉ', tags: [] },
-    { receiver: 'The whole team', tags: ['Clément'] },
+    { receiver: 'The whole team', tags: ['CLÉMENT ROZÉ'] },
     { receiver: 'Someone else', tags: [] }
   ] as unknown as Shoutout[];
   expect(receivedShoutouts(all, 'Clément', 'Rozé')).toEqual(all.slice(0, 2));
   expect(receivedShoutouts(all, '', '')).toEqual([]);
+});
+
+it('matches tagged shoutouts only by tag and ignores the receiver text', () => {
+  const all = [
+    { receiver: 'Raj and Adrienne', tags: ['Adrienne Lee'] },
+    { receiver: 'The whole team', tags: ['Adrienne Lee', 'Raj Iyer'] }
+  ] as unknown as Shoutout[];
+  expect(receivedShoutouts(all, 'Raj', 'Iyer')).toEqual([all[1]]);
+});
+
+it('matches untagged shoutouts on whole-word first or last name, not substrings', () => {
+  const all = [
+    { receiver: 'Raj', tags: [] },
+    { receiver: 'Thanks, iyer!', tags: [] },
+    { receiver: 'Rajith', tags: [] },
+    { receiver: 'Iyers', tags: [] }
+  ] as unknown as Shoutout[];
+  expect(receivedShoutouts(all, 'Raj', 'Iyer')).toEqual(all.slice(0, 2));
 });
