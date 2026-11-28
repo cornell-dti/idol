@@ -6,7 +6,7 @@
 const toListofWords = (text: string): string[] => {
   const words: string[] = [];
   let current = '';
-  for (const char of text.toLowerCase()) {
+  Array.from(text.toLowerCase()).forEach((char) => {
     const isLetter = char.toLowerCase() !== char.toUpperCase();
     const isDigit = char >= '0' && char <= '9';
     if (isLetter || isDigit) {
@@ -15,14 +15,14 @@ const toListofWords = (text: string): string[] => {
       words.push(current);
       current = '';
     }
-  }
+  });
   if (current) words.push(current);
   return words;
 };
 
 /**
- * Finds all the shoutouts meant for a specified member. 
- * If the shoutout post is tagged, only members tagged receives the shoutout. 
+ * Finds all the shoutouts meant for a specified member.
+ * If the shoutout post is tagged, only members tagged receives the shoutout.
  * Else, the member's first or last name must appear as a full word.
  * @param shoutouts all shoutouts
  * @param firstName the member's first name
