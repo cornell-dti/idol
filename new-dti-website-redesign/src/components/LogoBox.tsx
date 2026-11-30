@@ -9,6 +9,7 @@ type Logo = {
   height?: number;
   fillWidth?: boolean;
   href?: string;
+  openInNewTab?: boolean;
   noLink?: boolean;
   ariaLabel?: string;
   border?: boolean;
@@ -25,6 +26,7 @@ const LogoBox: React.FC<Logo> = ({
   height,
   fillWidth,
   href,
+  openInNewTab,
   noLink,
   ariaLabel,
   border = true,
@@ -62,6 +64,8 @@ const LogoBox: React.FC<Logo> = ({
   return (
     <Link
       href={href}
+      target={openInNewTab ? '_blank' : undefined}
+      rel={openInNewTab ? 'noopener noreferrer' : undefined}
       className={`hover:bg-background-2 transition-[background-color] duration-[120ms] innerFocusState ${outerLinkClassName}`}
       {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
     >
