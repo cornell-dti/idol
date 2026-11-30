@@ -96,6 +96,66 @@
   font-style: italic;
 }
 
+.notesSection {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.notesTitle {
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  color: #111827;
+}
+
+.notesList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.noteItem {
+  background: #f9fafb;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.noteMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.noteAuthor {
+  font-weight: 600;
+  color: #111827;
+}
+
+.noteKind {
+  font-style: italic;
+}
+
+.noteTime {
+  margin-left: auto;
+}
+
+.noteContent {
+  font-size: 0.875rem;
+  color: #111827;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
 .footer {
   display: flex;
   justify-content: flex-end;
