@@ -147,6 +147,10 @@
   text-align: right;
 }
 
+.actionCol .viewLink + .viewLink {
+  margin-left: 0.75rem;
+}
+
 .viewLink {
   background: none;
   border: none;
