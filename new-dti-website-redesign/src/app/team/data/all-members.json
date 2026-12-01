@@ -998,25 +998,25 @@
   {
     "firstName": "Jack",
     "lastName": "Barillaro",
-    "pronouns": "",
     "email": "jab943@cornell.edu",
     "role": "designer",
     "semesterJoined": "FA26",
-    "graduation": "",
-    "major": "",
-    "doubleMajor": "",
-    "minor": "",
-    "college": "",
-    "website": "",
-    "linkedin": "",
-    "github": "",
-    "coffeeChatLink": "",
-    "hometown": "",
-    "about": "",
     "subteams": [],
     "formerSubteams": [],
     "netid": "jab943",
-    "roleDescription": "Designer"
+    "roleDescription": "Designer",
+    "college": "cals",
+    "github": null,
+    "hometown": "NYC",
+    "website": "https://jackbarillaroportfolio.netlify.app/",
+    "minor": null,
+    "major": "Communication",
+    "doubleMajor": null,
+    "graduation": "2030",
+    "coffeeChatLink": null,
+    "about": "Hi! I’m Jack, a freshman studying Communication and Info Sci. I’m a product designer at DTI, and when I’m not in Figma, I build Roblox games, make music in Logic Pro, and practice karate. ",
+    "pronouns": "He/Him",
+    "linkedin": "https://linkedin.com/in/jack-barillaro-b2b658307/"
   },
   {
     "hometown": "Queens",
@@ -1145,9 +1145,9 @@
     "doubleMajor": null,
     "graduation": "2030",
     "coffeeChatLink": "https://calendly.com/joonlee16/coffee-chats",
-    "about": "hey everyone!! i'm a product designer on cuapts from dallas, tx, and i'm interested in the intersection of product design, machine learning, and environmental impact. previously, i designed an app to help napa valley winegrowers forecast smoke during the 2025 california wildfires. at cornell, i'm also a content creator for bowers and work on ai + robotics research for vineyards! outside tech, i love nature photography, learning languages (i speak 4!), debating metaphysics w/ friends, and reading about fungi (my favorite book is entangled life, which argues mushrooms are communist). i also have a very cute cat and an obsession with the hunger games. i’m always down to coffee chat, so feel free to reach out!! :3",
     "pronouns": "He/him",
-    "linkedin": "https://www.linkedin.com/in/joonlee16/"
+    "linkedin": "https://www.linkedin.com/in/joonlee16/",
+    "about": "hi! i'm a product designer on cuapts from dallas, tx. previously, i interned at nasa and graduated high school at 16! at cornell, i'm also a content creator and ai researcher for bowers. outside tech, i love nature photography, learning new languages (i speak 4!), debating philosophy, and reading about fungi (my fave book is entangled life, which argues mushrooms are communist). i also have a very cute cat and an obsession with the hunger games. i’m always down to chat, so feel free to reach out!! :3"
   },
   {
     "role": "developer",
@@ -1441,8 +1441,8 @@
     "minor": "Business",
     "formerSubteams": [],
     "website": null,
-    "linkedin": null,
-    "graduation": "Spring 2028"
+    "graduation": "Spring 2028",
+    "linkedin": "https://linkedin.com/in/mark-sheen"
   },
   {
     "semesterJoined": "Fall 2024",
