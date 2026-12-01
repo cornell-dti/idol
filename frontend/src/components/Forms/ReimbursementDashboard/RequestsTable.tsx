@@ -5,8 +5,12 @@ import styles from './ReimbursementDashboard.module.css';
 type Props = {
   requests: ReimbursementRequest[];
   onView: (requestId: string) => void;
+  onEdit: (requestId: string) => void;
   onViewAll: () => void;
 };
+
+const isEditable = (status: ReimbursementRequestStatus): boolean =>
+  status === 'pending' || status === 'needs_changes';
 
 const formatDate = (timestamp: number): string => {
   const d = new Date(timestamp);
@@ -30,7 +34,7 @@ const StatusPill: React.FC<{ status: ReimbursementRequestStatus }> = ({ status }
   </span>
 );
 
-const RequestsTable: React.FC<Props> = ({ requests, onView, onViewAll }) => (
+const RequestsTable: React.FC<Props> = ({ requests, onView, onEdit, onViewAll }) => (
   <section className={styles.card}>
     <div className={styles.tableHeader}>
       <h3 className={styles.cardTitle}>My Requests</h3>
@@ -61,6 +65,15 @@ const RequestsTable: React.FC<Props> = ({ requests, onView, onViewAll }) => (
               <button type="button" className={styles.viewLink} onClick={() => onView(r.requestId)}>
                 View
               </button>
+              {isEditable(r.status) && (
+                <button
+                  type="button"
+                  className={styles.viewLink}
+                  onClick={() => onEdit(r.requestId)}
+                >
+                  Edit
+                </button>
+              )}
             </td>
           </tr>
         ))}

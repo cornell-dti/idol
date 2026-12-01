@@ -184,6 +184,9 @@ export const updateReimbursementRequest = async (
   if (existing.isImmutable) {
     throw new BadRequestError('Cannot update an immutable reimbursement request.');
   }
+  if (!isLeadOrAdmin && existing.status !== 'pending' && existing.status !== 'needs_changes') {
+    throw new BadRequestError('Requests can only be edited while pending or awaiting changes.');
+  }
   const merged: ReimbursementRequest = {
     ...request,
     requesterId: existing.requesterId,

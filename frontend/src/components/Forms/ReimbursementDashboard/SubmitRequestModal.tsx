@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Button, Icon } from 'semantic-ui-react';
 import ReimbursementAPI from '../../../API/ReimbursementAPI';
 import { useSelf } from '../../Common/FirestoreDataProvider';
@@ -10,6 +10,7 @@ type Props = {
   onClose: () => void;
   onSubmitted: () => void;
   teams: ReimbursementTeam[];
+  editingRequest?: ReimbursementRequest | null;
 };
 
 type Step = 'basic' | 'receipt' | 'review';
@@ -42,8 +43,15 @@ const fromDateInputValue = (value: string): number => {
   return new Date(yyyy, mm - 1, dd).getTime();
 };
 
-const SubmitRequestModal: React.FC<Props> = ({ open, onClose, onSubmitted, teams }) => {
+const SubmitRequestModal: React.FC<Props> = ({
+  open,
+  onClose,
+  onSubmitted,
+  teams,
+  editingRequest
+}) => {
   const user = useSelf()!;
+  const isEditing = Boolean(editingRequest);
   const [step, setStep] = useState<Step>('basic');
   const [submitting, setSubmitting] = useState(false);
 
@@ -71,6 +79,23 @@ const SubmitRequestModal: React.FC<Props> = ({ open, onClose, onSubmitted, teams
     setDateOfPurchase(toDateInputValue(Date.now()));
     setReceiptUrl('');
   };
+
+  useEffect(() => {
+    if (!open) return;
+    if (editingRequest) {
+      setStep('basic');
+      setSelectedTeamId(editingRequest.teamId);
+      setPhone(editingRequest.requesterPhoneNumber);
+      setAddress(editingRequest.requesterAddress);
+      setAttendees(editingRequest.attendees.join(', '));
+      setAmount(String(editingRequest.amount));
+      setReason(editingRequest.reason);
+      setDateOfPurchase(toDateInputValue(editingRequest.dateOfPurchase));
+      setReceiptUrl(editingRequest.receiptUrl);
+    } else {
+      reset();
+    }
+  }, [open, editingRequest]);
 
   const handleClose = () => {
     if (submitting) return;
@@ -107,29 +132,40 @@ const SubmitRequestModal: React.FC<Props> = ({ open, onClose, onSubmitted, teams
   const handleSubmit = async () => {
     if (!basicValid || !receiptValid) return;
     setSubmitting(true);
+    const payload = {
+      teamId,
+      amount: Number(amount),
+      reason: reason.trim(),
+      attendees: attendees
+        .split(/[,\n]/)
+        .map((a) => a.trim())
+        .filter(Boolean),
+      dateOfPurchase: fromDateInputValue(dateOfPurchase),
+      receiptUrl: receiptUrl.trim(),
+      requesterPhoneNumber: phone.trim(),
+      requesterAddress: address.trim()
+    };
     try {
-      await ReimbursementAPI.createRequest({
-        teamId,
-        amount: Number(amount),
-        reason: reason.trim(),
-        attendees: attendees
-          .split(/[,\n]/)
-          .map((a) => a.trim())
-          .filter(Boolean),
-        dateOfPurchase: fromDateInputValue(dateOfPurchase),
-        receiptUrl: receiptUrl.trim(),
-        requesterPhoneNumber: phone.trim(),
-        requesterAddress: address.trim()
-      });
-      Emitters.generalSuccess.emit({
-        headerMsg: 'Request submitted',
-        contentMsg: 'Your reimbursement request has been submitted.'
-      });
+      if (editingRequest) {
+        await ReimbursementAPI.updateRequest({ ...editingRequest, ...payload });
+        Emitters.generalSuccess.emit({
+          headerMsg: 'Request updated',
+          contentMsg: 'Your reimbursement request has been updated.'
+        });
+      } else {
+        await ReimbursementAPI.createRequest(payload);
+        Emitters.generalSuccess.emit({
+          headerMsg: 'Request submitted',
+          contentMsg: 'Your reimbursement request has been submitted.'
+        });
+      }
       reset();
       onSubmitted();
     } catch (err) {
       Emitters.generalError.emit({
-        headerMsg: "Couldn't submit reimbursement request",
+        headerMsg: editingRequest
+          ? "Couldn't update reimbursement request"
+          : "Couldn't submit reimbursement request",
         contentMsg: err instanceof Error ? err.message : 'Unknown error'
       });
     } finally {
@@ -171,7 +207,9 @@ const SubmitRequestModal: React.FC<Props> = ({ open, onClose, onSubmitted, teams
     <Modal open={open} onClose={handleClose} size="large" className={styles.modal}>
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
-          <h2 className={styles.sidebarTitle}>Submit new request</h2>
+          <h2 className={styles.sidebarTitle}>
+            {isEditing ? 'Edit request' : 'Submit new request'}
+          </h2>
           <nav className={styles.stepsNav}>
             {STEPS.map((s) => (
               <div
@@ -302,7 +340,9 @@ const SubmitRequestModal: React.FC<Props> = ({ open, onClose, onSubmitted, teams
 
           {step === 'review' && (
             <div className={styles.stepBody}>
-              <h3 className={styles.stepTitle}>Review and submit</h3>
+              <h3 className={styles.stepTitle}>
+                {isEditing ? 'Review and save' : 'Review and submit'}
+              </h3>
               <div className={styles.reviewSection}>
                 <div className={styles.reviewSectionTitle}>Basic information</div>
                 <div className={styles.reviewRow}>
@@ -378,7 +418,7 @@ const SubmitRequestModal: React.FC<Props> = ({ open, onClose, onSubmitted, teams
                 loading={submitting}
                 disabled={submitting || !basicValid || !receiptValid}
               >
-                Submit
+                {isEditing ? 'Save changes' : 'Submit'}
               </Button>
             )}
           </div>
