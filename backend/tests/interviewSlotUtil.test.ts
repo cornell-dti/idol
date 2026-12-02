@@ -1,4 +1,4 @@
-import { groupSlotsByLead } from '../src/utils/interviewSlotUtil';
+import { detectLeadEmailChanges, groupSlotsByLead } from '../src/utils/interviewSlotUtil';
 
 const slot = (uuid: string, leadEmail: string | null, startTime: number): InterviewSlot => ({
   interviewSchedulerUuid: 'scheduler',
@@ -43,5 +43,34 @@ describe('groupSlotsByLead', () => {
 
   test('returns an empty map when no slot has a lead', () => {
     expect(groupSlotsByLead([slot('a', null, 1)]).size).toBe(0);
+  });
+});
+
+describe('detectLeadEmailChanges', () => {
+  test('lead added: invites only the new lead', () => {
+    expect(detectLeadEmailChanges(slot('a', null, 1), slot('a', 'lead1@cornell.edu', 1))).toEqual({
+      cancelledLeadEmail: undefined,
+      invitedLeadEmail: 'lead1@cornell.edu'
+    });
+  });
+
+  test('lead removed: cancels only the old lead', () => {
+    expect(detectLeadEmailChanges(slot('a', 'lead1@cornell.edu', 1), slot('a', null, 1))).toEqual({
+      cancelledLeadEmail: 'lead1@cornell.edu',
+      invitedLeadEmail: undefined
+    });
+  });
+
+  test('lead swapped: cancels the old lead and invites the new one', () => {
+    expect(
+      detectLeadEmailChanges(slot('a', 'lead1@cornell.edu', 1), slot('a', 'lead2@cornell.edu', 1))
+    ).toEqual({ cancelledLeadEmail: 'lead1@cornell.edu', invitedLeadEmail: 'lead2@cornell.edu' });
+  });
+
+  test('same lead or no lead: emails nobody', () => {
+    expect(
+      detectLeadEmailChanges(slot('a', 'lead1@cornell.edu', 1), slot('a', 'lead1@cornell.edu', 1))
+    ).toEqual({});
+    expect(detectLeadEmailChanges(slot('a', null, 1), slot('a', null, 1))).toEqual({});
   });
 });

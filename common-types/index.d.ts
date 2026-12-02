@@ -527,6 +527,15 @@ interface InterviewScheduler {
   readonly endDate: number;
   readonly applicants: Applicant[];
   readonly uuid: string;
+  /** When lead confirmations were last sent. After this, lead changes on a slot email the leads. */
+  readonly leadConfirmationsSentAt?: number;
+  /** Each lead's confirmation thread, so later emails to that lead land in the same thread. */
+  readonly leadConfirmationThreads?: LeadConfirmationThread[];
+}
+
+interface LeadConfirmationThread {
+  readonly email: string;
+  readonly messageId: string;
 }
 
 interface InterviewSlot {

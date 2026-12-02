@@ -264,6 +264,12 @@ export const InterviewSchedulerEditor = ({ instances, setInstances }: EditorProp
     if (!window.confirm(`Send confirmation emails to all leads for ${instance.name}?`)) return;
     try {
       const emailsSent = await InterviewSchedulerAPI.sendLeadConfirmations(instance.uuid);
+      const updatedInstance = await InterviewSchedulerAPI.getInstance(instance.uuid, false);
+      setInstances((currentInstances) =>
+        currentInstances.map((current) =>
+          current.uuid === updatedInstance.uuid ? updatedInstance : current
+        )
+      );
       Emitters.generalSuccess.emit({
         headerMsg: 'Lead confirmations sent.',
         contentMsg: `Sent ${emailsSent} confirmation emails with calendar invites.`
@@ -289,6 +295,12 @@ export const InterviewSchedulerEditor = ({ instances, setInstances }: EditorProp
               <Card.Content>
                 <Card.Header>{instance.name}</Card.Header>
                 <Card.Meta>{instance.isOpen ? 'Open' : 'Closed'}</Card.Meta>
+                {instance.leadConfirmationsSentAt && (
+                  <Card.Meta>
+                    Lead confirmations sent{' '}
+                    {new Date(instance.leadConfirmationsSentAt).toLocaleString()}
+                  </Card.Meta>
+                )}
                 <Checkbox
                   toggle
                   checked={instance.isOpen}

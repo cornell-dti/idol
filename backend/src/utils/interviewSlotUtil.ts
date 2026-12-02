@@ -56,3 +56,17 @@ export function groupSlotsByLead(slots: InterviewSlot[]): Map<string, InterviewS
     });
   return slotsByLead;
 }
+
+/**
+ * Detects which leads are affected when a slot's lead changes. The old lead (if any) is
+ * cancelled and the new lead (if any) is invited. Returns nothing if the lead is the same.
+ */
+export function detectLeadEmailChanges(
+  oldSlot: InterviewSlot,
+  newSlot: InterviewSlot
+): { cancelledLeadEmail?: string; invitedLeadEmail?: string } {
+  const oldLeadEmail = oldSlot.lead?.email || undefined;
+  const newLeadEmail = newSlot.lead?.email || undefined;
+  if (oldLeadEmail === newLeadEmail) return {};
+  return { cancelledLeadEmail: oldLeadEmail, invitedLeadEmail: newLeadEmail };
+}
