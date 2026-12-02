@@ -221,7 +221,8 @@ export const updateCategoryMembers = async (
 };
 
 /**
- * Renames a coffee chat category! Chats already filed under the old name are rewritten.
+ * Renames a coffee chat category. Current chats filed under the old name are rewritten;
+ * archived chats keep the name they were submitted under.
  * @param index - the index of the category to rename
  * @param name - the new category name
  * @param user - the user making the request

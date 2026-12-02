@@ -47,11 +47,13 @@ const placeMemberOnCategories = (
 
 async function renameCoffeeChats(previousName: string, name: string): Promise<void> {
   const snapshot = await coffeeChatsCollection.where('category', '==', previousName).get();
+  // Archived chats stay under the category they were submitted with. Categories change between semesters, and those records belong to the old name.
+  const current = snapshot.docs.filter((doc) => doc.data().isArchived === false);
   const batchSize = 500;
   const commits: Promise<FirebaseFirestore.WriteResult[]>[] = [];
-  for (let i = 0; i < snapshot.docs.length; i += batchSize) {
+  for (let i = 0; i < current.length; i += batchSize) {
     const batch = db.batch();
-    snapshot.docs.slice(i, i + batchSize).forEach((doc) => {
+    current.slice(i, i + batchSize).forEach((doc) => {
       batch.update(doc.ref, { category: name });
     });
     commits.push(batch.commit());
@@ -270,8 +272,8 @@ export default class CoffeeChatDao extends BaseDao<CoffeeChat, DBCoffeeChat> {
   }
 
   /**
-   * Renames one category and retitles every coffee chat that used the old name,
-   * so the bingo board and review counts stay attached to it!
+   * Renames one category and retitles current coffee chats that used the old name,
+   * so the bingo board and review counts stay attached to it. Archived chats are left alone.
    * @param index - the category document id
    * @param name - the new category name
    * @returns the category with its new name
