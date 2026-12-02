@@ -11,7 +11,10 @@ import {
   sendMemberInterviewCancellation,
   sendLeadInterviewSummary
 } from './mailAPI';
-import detectEmailChanges, { groupSlotsByLead } from '../utils/interviewSlotUtil';
+import detectEmailChanges, {
+  detectLeadEmailChanges,
+  groupSlotsByLead
+} from '../utils/interviewSlotUtil';
 
 const interviewSchedulerDao = new InterviewSchedulerDao();
 const interviewSlotDao = new InterviewSlotDao();
@@ -22,6 +25,22 @@ const censoredApplicant: Applicant = {
   lastName: '',
   netid: ''
 };
+
+/**
+ * Removes lead confirmation data (lead emails and thread IDs) before an instance is sent to
+ * an applicant.
+ */
+const withoutLeadConfirmationData = ({
+  leadConfirmationsSentAt,
+  leadConfirmationThreads,
+  ...instance
+}: InterviewScheduler): InterviewScheduler => instance;
+
+/**
+ * Gets a lead's confirmation thread ID for an instance, if confirmations were sent to them.
+ */
+const getLeadThreadId = (scheduler: InterviewScheduler, email: string): string | undefined =>
+  scheduler.leadConfirmationThreads?.find((thread) => thread.email === email)?.messageId;
 
 /**
  * Gets all Applicants
@@ -73,7 +92,7 @@ export const getAllInterviewSchedulerInstances = async (
   const filteredInstances = instances
     .filter((instance) => instance.applicants.some((applicant) => applicant.email === email))
     .map((instance) => ({
-      ...instance,
+      ...withoutLeadConfirmationData(instance),
       applicants: []
     }));
   return filteredInstances;
@@ -99,7 +118,7 @@ export const getInterviewSchedulerInstance = async (
   if (isApplicant) {
     if (instance.applicants.some((applicant) => applicant.email === email)) {
       return {
-        ...instance,
+        ...withoutLeadConfirmationData(instance),
         applicants: instance.applicants.filter((applicant) => applicant.email === email)
       };
     }
@@ -263,6 +282,17 @@ export const deleteInterviewSlot = async (uuid: string, user: IdolMember): Promi
           .filter((m): m is IdolMember => m !== null && !!m.email)
           .map((m) => sendMemberInterviewCancellation(m.email, scheduler, slot))
       );
+      if (scheduler.leadConfirmationsSentAt && slot.lead?.email) {
+        const leadEmail = slot.lead.email;
+        notifications.push(
+          sendMemberInterviewCancellation(
+            leadEmail,
+            scheduler,
+            slot,
+            getLeadThreadId(scheduler, leadEmail)
+          )
+        );
+      }
       await Promise.all(notifications);
     }
   }
@@ -309,7 +339,7 @@ export const sendLeadConfirmations = async (uuid: string, user: IdolMember): Pro
   const slots = await interviewSlotDao.getSlotsForScheduler(uuid);
   const slotsByLead = groupSlotsByLead(slots);
 
-  await Promise.all(
+  const threads = await Promise.all(
     Array.from(slotsByLead.entries()).map(async ([email, leadSlots]) => {
       const threadId = await sendLeadInterviewSummary(email, scheduler, leadSlots);
       // Send invites one at a time so they show up in the thread in time order.
@@ -318,8 +348,24 @@ export const sendLeadConfirmations = async (uuid: string, user: IdolMember): Pro
           previous.then(() => sendMemberInterviewInvite(email, scheduler, slot, threadId)),
         Promise.resolve<unknown>(undefined)
       );
+      return { email, messageId: threadId };
     })
   );
+
+  // Remember that confirmations were sent, so later lead changes email the affected leads.
+  // Keep threads for leads not emailed this time so their later emails still thread.
+  const newThreadEmails = new Set(threads.map((thread) => thread.email));
+  await interviewSchedulerDao.updateInstance({
+    ...scheduler,
+    leadConfirmationsSentAt: Date.now(),
+    leadConfirmationThreads: [
+      ...(scheduler.leadConfirmationThreads ?? []).filter(
+        (thread) => !newThreadEmails.has(thread.email)
+      ),
+      ...threads
+    ]
+  });
+
   return Array.from(slotsByLead.values()).reduce((count, leadSlots) => count + leadSlots.length, 0);
 };
 
@@ -348,6 +394,46 @@ const handleSlotUpdateNotifications = async (
     ...cancelledMemberEmails.map((email) =>
       sendMemberInterviewCancellation(email, scheduler, oldSlot)
     ),
-    ...signedUpMemberEmails.map((email) => sendMemberInterviewInvite(email, scheduler, newSlot))
+    ...signedUpMemberEmails.map((email) => sendMemberInterviewInvite(email, scheduler, newSlot)),
+    ...(scheduler.leadConfirmationsSentAt
+      ? leadChangeNotifications(oldSlot, newSlot, scheduler)
+      : [])
   ]);
+};
+
+/**
+ * After lead confirmations are sent, emails only the leads affected by a lead change on a
+ * slot: the old lead gets a cancellation and the new lead gets an invite.
+ * @param oldSlot - The previous state of the slot
+ * @param newSlot - The updated state of the slot
+ * @param scheduler - The interview scheduler instance
+ */
+const leadChangeNotifications = (
+  oldSlot: InterviewSlot,
+  newSlot: InterviewSlot,
+  scheduler: InterviewScheduler
+): Promise<unknown>[] => {
+  const { cancelledLeadEmail, invitedLeadEmail } = detectLeadEmailChanges(oldSlot, newSlot);
+  return [
+    ...(cancelledLeadEmail
+      ? [
+          sendMemberInterviewCancellation(
+            cancelledLeadEmail,
+            scheduler,
+            oldSlot,
+            getLeadThreadId(scheduler, cancelledLeadEmail)
+          )
+        ]
+      : []),
+    ...(invitedLeadEmail
+      ? [
+          sendMemberInterviewInvite(
+            invitedLeadEmail,
+            scheduler,
+            newSlot,
+            getLeadThreadId(scheduler, invitedLeadEmail)
+          )
+        ]
+      : [])
+  ];
 };
