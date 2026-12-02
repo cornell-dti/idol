@@ -30,10 +30,16 @@ export default class InterviewSchedulerAPI {
     APIWrapper.delete(`${backendURL}/interview-scheduler/${uuid}`);
   }
 
-  static async sendLeadConfirmations(uuid: string): Promise<number> {
-    return APIWrapper.post(`${backendURL}/interview-scheduler/${uuid}/lead-confirmations`, {}).then(
-      (val) => val.data.emailsSent
+  static async sendLeadConfirmations(uuid: string): Promise<LeadConfirmationCounts> {
+    const res = await APIWrapper.post(
+      `${backendURL}/interview-scheduler/${uuid}/lead-confirmations`,
+      {}
     );
+    // APIWrapper doesn't throw on a failed request; it puts the error in res.data.error.
+    if (!res.data || res.data.error) {
+      throw new Error(res.data?.error ?? 'Failed to send lead confirmations.');
+    }
+    return res.data.result;
   }
 
   static async getSlots(uuid: string, isApplicant: boolean): Promise<InterviewSlot[]> {

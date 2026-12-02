@@ -263,15 +263,22 @@ export const InterviewSchedulerEditor = ({ instances, setInstances }: EditorProp
     // eslint-disable-next-line no-alert
     if (!window.confirm(`Send confirmation emails to all leads for ${instance.name}?`)) return;
     try {
-      const emailsSent = await InterviewSchedulerAPI.sendLeadConfirmations(instance.uuid);
-      Emitters.generalSuccess.emit({
-        headerMsg: 'Lead confirmations sent.',
-        contentMsg: `Sent ${emailsSent} confirmation emails with calendar invites.`
-      });
+      const { sent, failed } = await InterviewSchedulerAPI.sendLeadConfirmations(instance.uuid);
+      if (failed > 0) {
+        Emitters.generalError.emit({
+          headerMsg: 'Some lead confirmations failed to send.',
+          contentMsg: `Sent ${sent} emails, but ${failed} failed. Sending again is safe: it updates existing calendar invites instead of duplicating them.`
+        });
+      } else {
+        Emitters.generalSuccess.emit({
+          headerMsg: 'Lead confirmations sent.',
+          contentMsg: `Sent ${sent} confirmation emails with calendar invites.`
+        });
+      }
     } catch (error) {
       Emitters.generalError.emit({
         headerMsg: 'Failed to send lead confirmations.',
-        contentMsg: String(error)
+        contentMsg: error instanceof Error ? error.message : String(error)
       });
     }
   };

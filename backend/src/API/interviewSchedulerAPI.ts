@@ -8,7 +8,8 @@ import {
   sendInterviewInvite,
   sendInterviewCancellation,
   sendMemberInterviewInvite,
-  sendMemberInterviewCancellation
+  sendMemberInterviewCancellation,
+  emailFailed
 } from './mailAPI';
 import detectEmailChanges from '../utils/interviewSlotUtil';
 
@@ -293,9 +294,12 @@ export const addInterviewSlots = async (
  * User must be a lead or admin.
  * @param uuid - the uuid of the scheduler instance
  * @param user - the user sending the confirmations
- * @returns - the number of confirmation emails sent
+ * @returns - how many confirmation emails were sent and how many failed
  */
-export const sendLeadConfirmations = async (uuid: string, user: IdolMember): Promise<number> => {
+export const sendLeadConfirmations = async (
+  uuid: string,
+  user: IdolMember
+): Promise<LeadConfirmationCounts> => {
   const isLeadOrAdmin = await PermissionsManager.isLeadOrAdmin(user);
   if (!isLeadOrAdmin)
     throw new PermissionError('User does not have permission to send lead confirmations.');
@@ -306,10 +310,11 @@ export const sendLeadConfirmations = async (uuid: string, user: IdolMember): Pro
 
   const slots = await interviewSlotDao.getSlotsForScheduler(uuid);
   const ledSlots = slots.filter((slot) => slot.lead?.email);
-  await Promise.all(
+  const results = await Promise.all(
     ledSlots.map((slot) => sendMemberInterviewInvite(slot.lead!.email, scheduler, slot))
   );
-  return ledSlots.length;
+  const failed = results.filter(emailFailed).length;
+  return { sent: results.length - failed, failed };
 };
 
 /**

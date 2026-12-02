@@ -322,6 +322,12 @@ const sendEmail = async (mailOptions: object) => {
 };
 
 /**
+ * Whether a sendEmail result is a failure. sendEmail returns { error } instead of throwing.
+ */
+export const emailFailed = (result: unknown): boolean =>
+  typeof result === 'object' && result !== null && 'error' in result;
+
+/**
  * Generates an iCalendar (.ics) string for an interview slot
  * @param email - The email of the applicant or member who signed up
  * @param scheduler - The interview scheduler instance

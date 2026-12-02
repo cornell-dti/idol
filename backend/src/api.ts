@@ -662,7 +662,7 @@ loginCheckedDelete('/interview-scheduler/:uuid', async (req, user) =>
 );
 
 loginCheckedPost('/interview-scheduler/:uuid/lead-confirmations', async (req, user) => ({
-  emailsSent: await sendLeadConfirmations(req.params.uuid, user)
+  result: await sendLeadConfirmations(req.params.uuid, user)
 }));
 
 router.get('/interview-slots/applicant/:uuid', async (req, res) => {
