@@ -8,7 +8,8 @@ import {
   sendInterviewInvite,
   sendInterviewCancellation,
   sendMemberInterviewInvite,
-  sendMemberInterviewCancellation
+  sendMemberInterviewCancellation,
+  emailFailed
 } from './mailAPI';
 import detectEmailChanges from '../utils/interviewSlotUtil';
 
@@ -285,6 +286,35 @@ export const addInterviewSlots = async (
     throw new PermissionError('User does not have permission to create interview slots.');
 
   return interviewSlotDao.addSlots(slots);
+};
+
+/**
+ * Sends each lead a confirmation email with a calendar invite for every slot they are leading.
+ * Leads don't get emails while the scheduler is being filled, so this is sent once it's final.
+ * User must be a lead or admin.
+ * @param uuid - the uuid of the scheduler instance
+ * @param user - the user sending the confirmations
+ * @returns - how many confirmation emails were sent and how many failed
+ */
+export const sendLeadConfirmations = async (
+  uuid: string,
+  user: IdolMember
+): Promise<LeadConfirmationCounts> => {
+  const isLeadOrAdmin = await PermissionsManager.isLeadOrAdmin(user);
+  if (!isLeadOrAdmin)
+    throw new PermissionError('User does not have permission to send lead confirmations.');
+
+  const scheduler = await interviewSchedulerDao.getInstance(uuid);
+  if (!scheduler)
+    throw new NotFoundError(`Interview scheduler instance with uuid ${uuid} does not exist!`);
+
+  const slots = await interviewSlotDao.getSlotsForScheduler(uuid);
+  const ledSlots = slots.filter((slot) => slot.lead?.email);
+  const results = await Promise.all(
+    ledSlots.map((slot) => sendMemberInterviewInvite(slot.lead!.email, scheduler, slot))
+  );
+  const failed = results.filter(emailFailed).length;
+  return { sent: results.length - failed, failed };
 };
 
 /**
