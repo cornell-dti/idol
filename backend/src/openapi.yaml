@@ -4,6 +4,173 @@ info:
   description: Internal DTI Organization Logic
   version: '1.0'
 paths:
+  /attendance/semesters:
+    parameters:
+      - { in: header, name: auth-token, required: true, schema: { type: string } }
+    get:
+      tags: [Attendance]
+      summary: List semesters
+      responses:
+        '200':
+          description: Returns the semesters field.
+    post:
+      tags: [Attendance]
+      summary: Create a semester (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, startDate, endDate]
+              properties:
+                name: { type: string }
+                startDate: { type: string }
+                endDate: { type: string }
+      responses:
+        '200':
+          description: Returns the semester field.
+  /attendance/semesters/{id}:
+    parameters:
+      - { in: header, name: auth-token, required: true, schema: { type: string } }
+      - { in: path, name: id, required: true, schema: { type: string } }
+    patch:
+      tags: [Attendance]
+      summary: Update semester details (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                startDate: { type: string }
+                endDate: { type: string }
+      responses:
+        '200':
+          description: Returns the semester field.
+  /attendance/semesters/{id}/summary:
+    parameters:
+      - { in: header, name: auth-token, required: true, schema: { type: string } }
+      - { in: path, name: id, required: true, schema: { type: string } }
+    get:
+      tags: [Attendance]
+      summary: Get the semester grid and statistics (admin)
+      responses:
+        '200':
+          description: Returns the summary field.
+  /attendance/events:
+    parameters:
+      - { in: header, name: auth-token, required: true, schema: { type: string } }
+    post:
+      tags: [Attendance]
+      summary: Schedule an all-hands (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [semesterId, date, label]
+              properties:
+                semesterId: { type: string }
+                date: { type: string }
+                label: { type: string }
+      responses:
+        '200':
+          description: Returns the event field.
+  /attendance/events/{id}:
+    parameters:
+      - { in: header, name: auth-token, required: true, schema: { type: string } }
+      - { in: path, name: id, required: true, schema: { type: string } }
+    patch:
+      tags: [Attendance]
+      summary: Update event details or status (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date: { type: string }
+                label: { type: string }
+                status: { type: string }
+                codeWord: { type: string }
+                location:
+                  type: object
+                  description: Admin coordinates required when opening attendance. Check-ins must be within 100 meters.
+                  required: [latitude, longitude]
+                  properties:
+                    latitude: { type: number, minimum: -90, maximum: 90 }
+                    longitude: { type: number, minimum: -180, maximum: 180 }
+      responses:
+        '200':
+          description: Returns the event field.
+  /attendance/events/{id}/check-in:
+    parameters:
+      - { in: header, name: auth-token, required: true, schema: { type: string } }
+      - { in: path, name: id, required: true, schema: { type: string } }
+    post:
+      tags: [Attendance]
+      summary: Record attendance for the authenticated member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [codeWord, latitude, longitude]
+              properties:
+                codeWord: { type: string }
+                latitude: { type: number }
+                longitude: { type: number }
+                accuracy: { type: number }
+      responses:
+        '200':
+          description: Returns the event field.
+  /attendance/events/{id}/roster:
+    parameters:
+      - { in: header, name: auth-token, required: true, schema: { type: string } }
+      - { in: path, name: id, required: true, schema: { type: string } }
+    get:
+      tags: [Attendance]
+      summary: Get the event roster (admin)
+      responses:
+        '200':
+          description: Returns the roster field.
+  /attendance/events/{id}/members/{userId}:
+    parameters:
+      - { in: header, name: auth-token, required: true, schema: { type: string } }
+      - { in: path, name: id, required: true, schema: { type: string } }
+      - { in: path, name: userId, required: true, schema: { type: string } }
+    patch:
+      tags: [Attendance]
+      summary: Correct member attendance (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string }
+                note: { type: string }
+      responses:
+        '200':
+          description: Returns the member field.
+  /attendance/me:
+    parameters:
+      - { in: header, name: auth-token, required: true, schema: { type: string } }
+      - { in: query, name: semesterId, required: true, schema: { type: string } }
+    get:
+      tags: [Attendance]
+      summary: Get personal semester attendance
+      responses:
+        '200':
+          description: Returns the attendance field.
   /allMembers:
     get:
       tags: 

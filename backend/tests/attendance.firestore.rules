@@ -1,0 +1,10 @@
+rules_version = '2';
+// Attendance-only emulator policy. Merge these matches into the project's deployed rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /attendance_semesters/{path=**} { allow read, write: if false; }
+    match /attendance_events/{path=**} { allow read, write: if false; }
+    match /event_attendance/{path=**} { allow read, write: if false; }
+    match /attendance_edits/{path=**} { allow read, write: if false; }
+  }
+}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowRightIcon,
   CalendarBlankIcon,
@@ -20,171 +20,14 @@ import {
   Select,
   Textarea
 } from '../../design-system-2026/components';
-import { AttendanceEventStatus, AttendanceMemberStatus } from '../../API/AttendanceAPI';
+import { AttendanceAPI, AttendanceMemberStatus } from '../../API/AttendanceAPI';
+import { currentLocation, useAttendance } from './useAttendance';
 import styles from './Attendance.module.css';
 
 type AttendanceStatus = AttendanceMemberStatus | 'future';
-type AttendanceDate = {
-  id: string;
-  date: string;
-  status: AttendanceEventStatus;
-  attendance: AttendanceStatus[];
-};
-
-type AttendanceRow = {
-  readonly id: string;
-  readonly name: string;
-  readonly role: string;
-  absences: number;
-  attendance: AttendanceStatus[];
-};
-
-type EditTarget = { rowId: string; dateIndex: number } | null;
-type AttendanceSession = {
-  date: string;
-  codeWord: string;
-  startedAt: string;
-};
-
-const initialRows: AttendanceRow[] = [
-  {
-    id: 'clement-1',
-    name: 'Clément Rozé',
-    role: 'Design',
-    absences: 1,
-    attendance: ['present', 'absent', 'present', 'present', 'present', 'future', 'future']
-  },
-  {
-    id: 'clement-2',
-    name: 'Clément Rozé',
-    role: 'Design',
-    absences: 2,
-    attendance: ['present', 'absent', 'present', 'absent', 'present', 'future', 'future']
-  },
-  {
-    id: 'clement-3',
-    name: 'Clément Rozé',
-    role: 'Design',
-    absences: 2,
-    attendance: ['absent', 'absent', 'present', 'present', 'present', 'future', 'future']
-  },
-  {
-    id: 'clement-4',
-    name: 'Clément Rozé',
-    role: 'Design',
-    absences: 3,
-    attendance: ['present', 'absent', 'present', 'absent', 'present', 'future', 'future']
-  },
-  {
-    id: 'clement-5',
-    name: 'Clément Rozé',
-    role: 'Design',
-    absences: 2,
-    attendance: ['absent', 'absent', 'present', 'present', 'present', 'future', 'future']
-  },
-  {
-    id: 'clement-6',
-    name: 'Clément Rozé',
-    role: 'Design',
-    absences: 1,
-    attendance: ['present', 'absent', 'present', 'present', 'present', 'future', 'future']
-  }
-];
-
-const initialAttendanceDates: AttendanceDate[] = [
-  {
-    id: 'ah-1',
-    date: '2026-10-10',
-    status: 'closed',
-    attendance: initialRows.map((row) => row.attendance[0])
-  },
-  {
-    id: 'ah-2',
-    date: '2026-10-17',
-    status: 'closed',
-    attendance: initialRows.map((row) => row.attendance[1])
-  },
-  {
-    id: 'ah-3',
-    date: '2026-10-24',
-    status: 'closed',
-    attendance: initialRows.map((row) => row.attendance[2])
-  },
-  {
-    id: 'ah-4',
-    date: '2026-10-31',
-    status: 'closed',
-    attendance: initialRows.map((row) => row.attendance[3])
-  },
-  {
-    id: 'ah-5',
-    date: '2026-11-07',
-    status: 'closed',
-    attendance: initialRows.map((row) => row.attendance[4])
-  },
-  {
-    id: 'ah-6',
-    date: '2026-11-14',
-    status: 'scheduled',
-    attendance: initialRows.map((row) => row.attendance[5])
-  },
-  {
-    id: 'ah-7',
-    date: '2026-11-21',
-    status: 'scheduled',
-    attendance: initialRows.map((row) => row.attendance[6])
-  }
-];
-
-const springDates: AttendanceDate[] = [
-  {
-    id: 'sp-ah-1',
-    date: '2026-02-07',
-    status: 'closed',
-    attendance: ['present', 'present', 'absent', 'present', 'present', 'absent']
-  },
-  {
-    id: 'sp-ah-2',
-    date: '2026-02-14',
-    status: 'closed',
-    attendance: ['absent', 'present', 'present', 'present', 'absent', 'present']
-  },
-  {
-    id: 'sp-ah-3',
-    date: '2026-02-21',
-    status: 'closed',
-    attendance: ['present', 'absent', 'present', 'absent', 'present', 'present']
-  }
-];
-const fallPreviousDates: AttendanceDate[] = [
-  {
-    id: 'fa-ah-1',
-    date: '2025-09-06',
-    status: 'closed',
-    attendance: ['present', 'absent', 'present', 'present', 'absent', 'present']
-  },
-  {
-    id: 'fa-ah-2',
-    date: '2025-09-20',
-    status: 'closed',
-    attendance: ['present', 'present', 'present', 'absent', 'present', 'present']
-  },
-  {
-    id: 'fa-ah-3',
-    date: '2025-10-04',
-    status: 'closed',
-    attendance: ['absent', 'present', 'present', 'present', 'present', 'absent']
-  }
-];
-
+type EditTarget = { rowId: string; eventId: string } | null;
 const formatAttendanceDate = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
-const semesterOptions = [
-  { value: 'fall-2026', label: 'Fall 2026' },
-  { value: 'spring-2026', label: 'Spring 2026' },
-  { value: 'fall-2025', label: 'Fall 2025' }
-];
 
 const statusOptions = [
   { value: 'present', label: 'Present' },
@@ -230,7 +73,6 @@ function AttendanceCell({
   readonly onClick: () => void;
   readonly label: string;
 }): JSX.Element {
-  if (status === 'future') return <span className={styles.futureCell}>--</span>;
   return (
     <button
       type="button"
@@ -239,11 +81,14 @@ function AttendanceCell({
       aria-label={label}
     >
       <span className={styles.attendanceStatus}>
-        {status === 'present' ? (
-          <CheckIcon size={16} aria-hidden="true" />
-        ) : (
-          <XIcon size={16} aria-hidden="true" />
-        )}
+        {
+          {
+            present: <CheckIcon size={16} aria-hidden="true" />,
+            absent: <XIcon size={16} aria-hidden="true" />,
+            excused: 'Excused',
+            future: '—'
+          }[status]
+        }
       </span>
       <span className={styles.editAttendanceButton} aria-hidden="true">
         <PencilSimpleLineIcon size={20} />
@@ -253,15 +98,21 @@ function AttendanceCell({
 }
 
 export function AttendanceTracker(): JSX.Element {
-  const [semester, setSemester] = useState('fall-2026');
-  const [semesters, setSemesters] = useState(semesterOptions);
-  const [semesterDates, setSemesterDates] = useState<Record<string, AttendanceDate[]>>({
-    'fall-2026': initialAttendanceDates,
-    'spring-2026': springDates,
-    'fall-2025': fallPreviousDates
-  });
-  const [rows] = useState<AttendanceRow[]>(initialRows);
-  const dates = useMemo(() => semesterDates[semester] ?? [], [semester, semesterDates]);
+  const {
+    semester,
+    setSemester,
+    semesters,
+    data: summary,
+    error,
+    busy,
+    loading,
+    run,
+    retry
+  } = useAttendance(AttendanceAPI.getSummary);
+  const dates = summary?.events ?? [];
+  const rows = summary?.members ?? [];
+  const [startDay, setStartDay] = useState('');
+  const [endDay, setEndDay] = useState('');
   const [search, setSearch] = useState('');
   const [memberFilter, setMemberFilter] = useState('all');
   const [addSemesterOpen, setAddSemesterOpen] = useState(false);
@@ -275,127 +126,91 @@ export function AttendanceTracker(): JSX.Element {
   const [newDate, setNewDate] = useState('');
   const [editStatus, setEditStatus] = useState('excused');
   const [editNote, setEditNote] = useState('');
-  const [startDate, setStartDate] = useState('November 21, 2026 (today)');
+  const [startDate, setStartDate] = useState('');
   const [codeWord, setCodeWord] = useState('');
   const [codeWordSuggestions, setCodeWordSuggestions] = useState(pickRandomCodeWords);
-  const [activeSession, setActiveSession] = useState<AttendanceSession | null>(null);
-
-  const visibleRows = useMemo(() => {
-    const normalized = search.trim().toLowerCase();
-    return rows
-      .map((row, rowIndex) => ({
-        ...row,
-        absences: dates.reduce(
-          (count, date) =>
-            count + (date.status !== 'cancelled' && date.attendance[rowIndex] === 'absent' ? 1 : 0),
-          0
-        )
-      }))
-      .filter((row) => {
-        const matchesSearch =
-          !normalized || `${row.name} ${row.role}`.toLowerCase().includes(normalized);
-        const matchesFilter =
-          memberFilter === 'all' || (memberFilter === 'absent' && row.absences > 0);
-        return matchesSearch && matchesFilter;
+  const [opened, setOpened] = useState<{ id: string; word?: string }>();
+  const activeSession = dates.find((d) => d.status === 'open');
+  const startable = [
+    ...dates.filter((d) => d.status === 'scheduled'),
+    ...dates.filter((d) => d.status === 'closed').reverse()
+  ];
+  const visibleRows = rows.filter(
+    (row) =>
+      `${row.name} ${row.role} ${row.netId}`.toLowerCase().includes(search.trim().toLowerCase()) &&
+      (memberFilter === 'all' || row.absences > 0)
+  );
+  const editingRow = rows.find((r) => r.netId === editTarget?.rowId);
+  const editEvent = dates.find((e) => e.id === editTarget?.eventId);
+  const saveDate = () =>
+    run(async () => {
+      if (!dateTarget) return;
+      await AttendanceAPI.updateEvent(dateTarget, {
+        date: dateDraft,
+        ...(dateCancelled ? { status: 'cancelled' as const } : {})
       });
-  }, [dates, memberFilter, rows, search]);
-
-  const editingRow = editTarget ? rows.find((row) => row.id === editTarget.rowId) : undefined;
-  const saveDate = () => {
-    if (!dateTarget || !dateDraft) return;
-    setSemesterDates((all) => ({
-      ...all,
-      [semester]: (all[semester] ?? [])
-        .map((date) => {
-          if (date.id !== dateTarget) return date;
-
-          const { status: currentStatus } = date;
-          let status: AttendanceEventStatus = currentStatus;
-          if (dateCancelled) {
-            status = 'cancelled';
-          } else if (currentStatus === 'cancelled') {
-            status = 'scheduled';
-          }
-
-          return {
-            ...date,
-            date: dateDraft,
-            status
-          };
-        })
-        .sort((a, b) => a.date.localeCompare(b.date))
-    }));
-    setDateTarget(null);
-  };
-
-  const addDate = () => {
-    if (!newDate) return;
-    setSemesterDates((all) => ({
-      ...all,
-      [semester]: [
-        ...(all[semester] ?? []),
-        {
-          id: `ah-${Date.now()}`,
-          date: newDate,
-          status: 'scheduled' as AttendanceEventStatus,
-          attendance: rows.map((): AttendanceStatus => 'future')
-        }
-      ].sort((a, b) => a.date.localeCompare(b.date))
-    }));
-    setNewDate('');
-    setAddDateOpen(false);
-  };
-
-  const saveAttendance = () => {
-    if (!editTarget) return;
-    const rowIndex = rows.findIndex((row) => row.id === editTarget.rowId);
-    const nextStatus: AttendanceMemberStatus = editStatus as AttendanceMemberStatus;
-    setSemesterDates((all) => ({
-      ...all,
-      [semester]: (all[semester] ?? []).map((date, index) =>
-        index === editTarget.dateIndex
-          ? {
-              ...date,
-              attendance: date.attendance.map((status, i) => (i === rowIndex ? nextStatus : status))
-            }
-          : date
-      )
-    }));
-    setEditTarget(null);
-  };
-
-  const addSemester = () => {
-    const name = semesterName.trim();
-    if (!name) return;
-
-    const value = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const existingSemester = semesters.find((option) => option.value === value);
-    if (existingSemester) {
-      setSemester(existingSemester.value);
-    } else {
-      setSemesters((currentSemesters) => [...currentSemesters, { value, label: name }]);
-      setSemesterDates((all) => ({ ...all, [value]: [] }));
-      setSemester(value);
-    }
-    setSemesterName('');
-    setAddSemesterOpen(false);
-  };
-
-  const startAttendance = () => {
-    setActiveSession({
-      date: startDate,
-      codeWord: codeWord.trim() || 'hamster',
-      startedAt: new Date().toISOString()
+      setDateTarget(null);
     });
-    setStartOpen(false);
-  };
-
-  const endAttendance = () => {
-    setActiveSession(null);
-  };
-
+  const addDate = () =>
+    run(async () => {
+      await AttendanceAPI.createEvent({ semesterId: semester, date: newDate, label: 'All hands' });
+      setNewDate('');
+      setAddDateOpen(false);
+    });
+  const saveAttendance = () =>
+    run(async () => {
+      if (!editTarget) return;
+      await AttendanceAPI.updateMemberAttendance(editTarget.eventId, editTarget.rowId, {
+        status: editStatus as AttendanceMemberStatus,
+        note: editNote.trim() || undefined
+      });
+      setEditTarget(null);
+    });
+  const addSemester = () =>
+    run(async () => {
+      const created = await AttendanceAPI.createSemester({
+        name: semesterName.trim(),
+        startDate: startDay,
+        endDate: endDay
+      });
+      setSemester(created.id);
+      setSemesterName('');
+      setStartDay('');
+      setEndDay('');
+      setAddSemesterOpen(false);
+    });
+  const startAttendance = () =>
+    run(async () => {
+      if (codeWord == '') {
+        return
+        //IMPLEMENT THIS ERROR
+      }
+      const event = await AttendanceAPI.updateEvent(startDate, {
+        status: 'open',
+        codeWord: codeWord.trim() || undefined,
+        location: await currentLocation()
+      });
+      setOpened({ id: event.id, word: event.codeWord });
+      setStartOpen(false);
+      setCodeWord('');
+    });
+  const endAttendance = () =>
+    run(async () => {
+      if (activeSession) await AttendanceAPI.updateEvent(activeSession.id, { status: 'closed' });
+      setOpened(undefined);
+    });
+  const feedback = error && (
+    <p role="alert">
+      {error}{' '}
+      <button type="button" onClick={retry}>
+        Retry loading
+      </button>
+    </p>
+  );
   return (
     <div data-idol-redesign className={`${styles.page} ${styles.adminPage}`}>
+      {feedback}
+      {loading && <p role="status">Loading attendance…</p>}
       <div className={styles.pageHeader}>
         <div>
           <h1>Attendance Tracker</h1>
@@ -404,9 +219,10 @@ export function AttendanceTracker(): JSX.Element {
               id="attendance-semester"
               aria-label="Semester"
               value={semester}
-              onValueChange={(value) => setSemester(value ?? 'fall-2026')}
+              onValueChange={(value) => setSemester(value ?? '')}
               icon={<CalendarBlankIcon size={16} aria-hidden="true" />}
-              options={semesters}
+              disabled={busy}
+              options={semesters.map((s) => ({ value: s.id, label: s.name }))}
             />
             <Button
               variant="secondary"
@@ -421,6 +237,7 @@ export function AttendanceTracker(): JSX.Element {
           <Button
             variant="danger"
             icon={<XIcon size={16} aria-hidden="true" />}
+            disabled={busy}
             onClick={endAttendance}
           >
             End attendance
@@ -428,7 +245,11 @@ export function AttendanceTracker(): JSX.Element {
         ) : (
           <Button
             icon={<ArrowRightIcon size={16} aria-hidden="true" />}
-            onClick={() => setStartOpen(true)}
+            disabled={busy || !startable.length}
+            onClick={() => {
+              setStartDate(startable[0].id);
+              setStartOpen(true);
+            }}
           >
             Start attendance
           </Button>
@@ -444,21 +265,24 @@ export function AttendanceTracker(): JSX.Element {
               <span className={styles.activeSessionDot} aria-hidden="true" />
               <span>Attendance is open</span>
             </div>
-            <div className={styles.activeSessionCode}>{activeSession.codeWord.toUpperCase()}</div>
+            <div className={styles.activeSessionCode}>
+              {(opened?.id === activeSession.id ? opened.word : undefined)?.toUpperCase() ??
+                '--'}
+            </div>
             <div className={styles.activeSessionLabel}>Code word</div>
           </section>
         )}
         <Card header="Statistics" className={styles.statisticsCard} direction="row">
           <div className={styles.stat}>
-            <strong>56</strong>
-            <span>{activeSession ? 'Fall 2026' : 'Active members'}</span>
+            <strong>{summary?.memberCount ?? '—'}</strong>
+            <span>Roster members</span>
           </div>
           <div className={styles.stat}>
-            <strong>85%</strong>
+            <strong>{summary ? `${Math.round(summary.averageAttendance)}%` : '—'}</strong>
             <span>Average attendance</span>
           </div>
           <div className={styles.stat}>
-            <strong>13</strong>
+            <strong>{summary?.membersWithThreeOrMoreAbsences ?? '—'}</strong>
             <span>Members with 3+ absences</span>
           </div>
         </Card>
@@ -492,6 +316,7 @@ export function AttendanceTracker(): JSX.Element {
             <Button
               variant="secondary"
               icon={<PlusIcon size={16} aria-hidden="true" />}
+              disabled={!semester || busy}
               onClick={() => setAddDateOpen(true)}
             >
               Add date
@@ -512,11 +337,11 @@ export function AttendanceTracker(): JSX.Element {
                   <th scope="col">Member</th>
                   <th scope="col">Absences</th>
                   {dates.map((date) => {
-                    const present = date.attendance.filter((status) => status === 'present').length;
-                    const recorded = date.attendance.filter((status) => status !== 'future').length;
+                    const present = summary?.presentCountByEventId[date.id] ?? 0;
                     let detail = '--';
                     if (date.status === 'cancelled') detail = 'Cancelled';
-                    else if (recorded) detail = `${present}/${rows.length} present`;
+                    else if (date.status !== 'scheduled')
+                      detail = `${present}/${rows.length} present`;
                     return (
                       <th scope="col" key={date.id} className={styles.dateHeaderCell}>
                         <div className={styles.dateHeaderContent}>
@@ -542,17 +367,19 @@ export function AttendanceTracker(): JSX.Element {
               </thead>
               <tbody>
                 {visibleRows.map((row) => (
-                  <tr key={row.id}>
+                  <tr key={row.netId}>
                     <th scope="row" className={styles.memberCell}>
                       <strong>{row.name}</strong>
                       <span>{row.role}</span>
                     </th>
                     <td>{row.absences}</td>
                     {dates.map((date) => {
-                      const rowIndex = rows.findIndex((candidate) => candidate.id === row.id);
-                      const status = date.attendance[rowIndex] ?? 'future';
+                      const status = row.attendanceByEventId[date.id] ?? 'future';
                       return (
-                        <td key={`${row.id}-${date.id}`} className={styles.attendanceCellContainer}>
+                        <td
+                          key={`${row.netId}-${date.id}`}
+                          className={styles.attendanceCellContainer}
+                        >
                           {date.status === 'cancelled' ? (
                             <span className={styles.futureCell} aria-label="All-hands cancelled">
                               --
@@ -562,9 +389,9 @@ export function AttendanceTracker(): JSX.Element {
                               status={status}
                               label={`Edit ${row.name} attendance for ${formatAttendanceDate(date.date)}`}
                               onClick={() => {
-                                if (status === 'future') return;
-                                setEditTarget({ rowId: row.id, dateIndex: dates.indexOf(date) });
-                                setEditStatus(status === 'present' ? 'present' : 'excused');
+                                setEditNote('');
+                                setEditTarget({ rowId: row.netId, eventId: date.id });
+                                setEditStatus(status === 'future' ? 'excused' : status);
                               }}
                             />
                           )}
@@ -588,10 +415,11 @@ export function AttendanceTracker(): JSX.Element {
         surfaceClassName={styles.editDateModal}
         footer={
           <>
+            {feedback}
             <ModalClose render={<Button variant="secondary">Cancel</Button>} />
             <Button
               icon={<CheckIcon size={16} aria-hidden="true" />}
-              disabled={!dateDraft}
+              disabled={busy || !dateDraft}
               onClick={saveDate}
             >
               Save date
@@ -609,6 +437,7 @@ export function AttendanceTracker(): JSX.Element {
         <div className={styles.cancelAllHandsField}>
           <label className={styles.cancelAllHandsLabel}>
             <Checkbox
+              disabled={dates.find((e) => e.id === dateTarget)?.status === 'cancelled'}
               checked={dateCancelled}
               onCheckedChange={(checked) => setDateCancelled(checked === true)}
               aria-label="Cancel this all-hands"
@@ -616,8 +445,8 @@ export function AttendanceTracker(): JSX.Element {
             <span>Cancel this all-hands</span>
           </label>
           <p>
-            Cancelled dates stay visible but do not count toward attendance or absences. Uncheck to
-            restore the column.
+            Cancelled dates stay visible but do not count toward attendance or absences.
+            Cancellation is final.
           </p>
         </div>
       </Modal>
@@ -631,10 +460,11 @@ export function AttendanceTracker(): JSX.Element {
         surfaceClassName={styles.compactModal}
         footer={
           <>
+            {feedback}
             <ModalClose render={<Button variant="secondary">Cancel</Button>} />
             <Button
               icon={<PlusIcon size={16} aria-hidden="true" />}
-              disabled={!newDate}
+              disabled={busy || !newDate}
               onClick={addDate}
             >
               Add date
@@ -660,10 +490,11 @@ export function AttendanceTracker(): JSX.Element {
         surfaceClassName={styles.compactModal}
         footer={
           <>
+            {feedback}
             <ModalClose render={<Button variant="secondary">Cancel</Button>} />
             <Button
               icon={<PlusIcon size={16} aria-hidden="true" />}
-              disabled={!semesterName.trim()}
+              disabled={busy || !semesterName.trim() || !startDay || !endDay || endDay < startDay}
               onClick={addSemester}
             >
               Add semester
@@ -678,9 +509,21 @@ export function AttendanceTracker(): JSX.Element {
             placeholder="e.g. Spring 2027"
             value={semesterName}
             onChange={(event) => setSemesterName(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && semesterName.trim()) addSemester();
-            }}
+          />
+          <Input
+            id="semester-start"
+            label="Start date"
+            type="date"
+            value={startDay}
+            onChange={(e) => setStartDay(e.target.value)}
+          />
+          <Input
+            id="semester-end"
+            label="End date"
+            type="date"
+            min={startDay}
+            value={endDay}
+            onChange={(e) => setEndDay(e.target.value)}
           />
         </div>
       </Modal>
@@ -690,13 +533,15 @@ export function AttendanceTracker(): JSX.Element {
         open={startOpen}
         onOpenChange={setStartOpen}
         title="Start attendance"
-        description="Choose an all-hands and share one code word with everyone."
+        description="Your current location sets the check-in area. Members must be within 100 meters and enter the shared code word."
         surfaceClassName={styles.startAttendanceModal}
         footer={
           <>
+            {feedback}
             <ModalClose render={<Button variant="secondary">Cancel</Button>} />
             <Button
               icon={<ArrowRightIcon size={16} aria-hidden="true" />}
+              disabled={busy || !startDate}
               onClick={startAttendance}
             >
               Start attendance
@@ -710,7 +555,11 @@ export function AttendanceTracker(): JSX.Element {
             label="All-hands"
             value={startDate}
             onValueChange={(value) => setStartDate(value ?? startDate)}
-            options={[{ value: 'November 21, 2026 (today)', label: 'November 21, 2026 (today)' }]}
+            options={startable.map((e) => ({
+              value: e.id,
+              label:
+                formatAttendanceDate(e.date) + (e.status === 'closed' ? ' (previously closed)' : '')
+            }))}
           />
           <Input
             id="attendance-code-word"
@@ -750,21 +599,26 @@ export function AttendanceTracker(): JSX.Element {
         title="Edit attendance"
         footer={
           <>
+            {feedback}
             <ModalClose render={<Button variant="secondary">Cancel</Button>} />
-            <Button icon={<CheckIcon size={16} aria-hidden="true" />} onClick={saveAttendance}>
+            <Button
+              icon={<CheckIcon size={16} aria-hidden="true" />}
+              disabled={busy}
+              onClick={saveAttendance}
+            >
               Save changes
             </Button>
           </>
         }
       >
-        {editingRow && editTarget && (
+        {editingRow && editEvent && (
           <div className={styles.modalFields}>
             <div className={styles.memberSummary}>
               <div>
                 <strong>{editingRow.name}</strong>
                 <span>{editingRow.role}</span>
               </div>
-              <span>{formatAttendanceDate(dates[editTarget.dateIndex].date)}</span>
+              <span>{formatAttendanceDate(editEvent.date)}</span>
             </div>
             <Select
               id="edit-attendance-status"
@@ -789,7 +643,19 @@ export function AttendanceTracker(): JSX.Element {
 
 export function AttendanceMember(): JSX.Element {
   const [code, setCode] = useState('');
-  const [checkedIn, setCheckedIn] = useState(false);
+  const { semester, setSemester, semesters, data, error, loading, busy, run, retry } =
+    useAttendance(AttendanceAPI.getMyAttendance);
+  const session = data?.history.find((h) => h.event.status === 'open');
+  const checkedIn = session?.status === 'present';
+  const submit = () =>
+    run(async () => {
+      if (!session) return;
+      await AttendanceAPI.checkIn(session.event.id, {
+        codeWord: code.trim(),
+        ...(await currentLocation())
+      });
+      setCode('');
+    });
 
   return (
     <div data-idol-redesign className={`${styles.page} ${styles.memberPage}`}>
@@ -798,75 +664,88 @@ export function AttendanceMember(): JSX.Element {
         <Select
           id="member-semester"
           aria-label="Semester"
-          value="fall-2026"
+          value={semester}
+          disabled={busy}
+          onValueChange={(v) => {
+            setCode('');
+            setSemester(v ?? '');
+          }}
           icon={<CalendarBlankIcon size={16} aria-hidden="true" />}
-          options={semesterOptions}
+          options={semesters.map((s) => ({ value: s.id, label: s.name }))}
         />
       </div>
-      <Card className={styles.openAttendanceCard}>
-        <div className={styles.openAttendanceHeader}>
-          <Pill color="green">{checkedIn ? 'Attendance recorded' : 'Attendance is open'}</Pill>
-        </div>
-        <div className={styles.openAttendanceBody}>
-          <strong>Saturday, October 10, 2026</strong>
-          <Input
-            id="member-code-word"
-            label="Code word"
-            placeholder="Enter the code word shared at all hands"
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-          />
-          <div className={styles.checkInFooter}>
-            <span>{checkedIn ? 'You are checked in.' : 'Location will be included'}</span>
-            <Button
-              icon={<CheckIcon size={16} aria-hidden="true" />}
-              disabled={!code.trim() || checkedIn}
-              onClick={() => setCheckedIn(true)}
-            >
-              Check in
-            </Button>
+      {error && (
+        <p role="alert">
+          {error}{' '}
+          <button type="button" onClick={retry}>
+            Retry loading
+          </button>
+        </p>
+      )}
+      {loading && <p role="status">Loading attendance…</p>}
+      {session ? (
+        <Card className={styles.openAttendanceCard}>
+          <div className={styles.openAttendanceHeader}>
+            <Pill color="green">{checkedIn ? 'Attendance recorded' : 'Attendance is open'}</Pill>
           </div>
-        </div>
-      </Card>
+          <div className={styles.openAttendanceBody}>
+            <strong>{formatAttendanceDate(session.event.date)}</strong>
+            <Input
+              id="member-code-word"
+              label="Code word"
+              placeholder="Enter the code word shared at all hands"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+            />
+            <div className={styles.checkInFooter}>
+              <span>{checkedIn ? 'You are checked in.' : 'Location will be included'}</span>
+              <Button
+                icon={<CheckIcon size={16} aria-hidden="true" />}
+                disabled={busy || !code.trim() || checkedIn}
+                onClick={submit}
+              >
+                Check in
+              </Button>
+            </div>
+          </div>
+        </Card>
+      ) : (
+        !loading && !error && <Card className={styles.openAttendanceCard}>
+          <p>No open attendance session.</p>
+        </Card>
+      )}
       <div className={styles.memberGrid}>
         <Card header="Your semester" className={styles.semesterCard}>
           <div className={styles.memberStats}>
             <div>
-              <strong>6</strong>
+              <strong>{data?.totals.present ?? '—'}</strong>
               <span>Present</span>
             </div>
             <div>
-              <strong>2</strong>
+              <strong>{data?.totals.absent ?? '—'}</strong>
               <span>Absent</span>
             </div>
             <div>
-              <strong>1</strong>
+              <strong>{data?.totals.excused ?? '—'}</strong>
               <span>Excused</span>
             </div>
           </div>
         </Card>
         <Card header="Attendance history" className={styles.historyCard}>
           <ul className={styles.historyList}>
-            <li>
-              <span>Nov 11</span>
-              <span className={styles.present}>Present</span>
-            </li>
-            <li>
-              <span>Nov 4</span>
-              <span>Excused</span>
-            </li>
-            <li>
-              <span>Oct 28</span>
-              <span className={styles.absent}>Absent</span>
-            </li>
-            <li>
-              <span>Oct 21</span>
-              <span>All hands cancelled</span>
-            </li>
-            <li>
-              <span>Oct 14</span>
-              <span className={styles.absent}>Absent</span>
-            </li>
+            {data?.history
+              .slice()
+              .reverse()
+              .map(({ event, status }) => (
+                <li key={event.id}>
+                  <span>{formatAttendanceDate(event.date)}</span>
+                  <span>
+                    {event.status === 'cancelled'
+                      ? 'All hands cancelled'
+                      : statusOptions.find((o) => o.value === status)?.label ?? 'Unmarked'}
+                  </span>
+                </li>
+              ))}
           </ul>
         </Card>
       </div>

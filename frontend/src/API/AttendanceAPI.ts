@@ -1,88 +1,35 @@
+import type {
+  AttendanceSemester,
+  AttendanceEvent,
+  AttendanceSummary,
+  AttendanceRoster,
+  AttendanceRosterMember,
+  MemberAttendance,
+  CreateSemesterInput,
+  CreateEventInput,
+  UpdateEventInput,
+  CheckInInput,
+  UpdateMemberAttendanceInput
+} from 'common-types/attendance';
 import { backendURL } from '../environment';
 import APIWrapper from './APIWrapper';
 
-export type AttendanceSemester = {
-  id: string;
-  name: string;
-  startDate: string;
-  endDate: string;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type AttendanceEventStatus = 'scheduled' | 'open' | 'closed' | 'cancelled';
-export type AttendanceMemberStatus = 'present' | 'absent' | 'excused';
-
-export type AttendanceEvent = {
-  id: string;
-  semesterId: string;
-  date: string;
-  label: string;
-  status: AttendanceEventStatus;
-  codeWord?: string;
-  createdBy: string;
-  createdAt: string;
-  openedAt?: string;
-  closedAt?: string;
-  updatedAt: string;
-  attendanceByNetId?: Record<string, AttendanceMemberStatus>;
-};
-
-export type AttendanceSummary = {
-  semester: AttendanceSemester;
-  events: AttendanceEvent[];
-  memberCount: number;
-  presentCount: number;
-  averageAttendance: number;
-  membersWithThreeOrMoreAbsences: number;
-};
-
-export type AttendanceRosterMember = {
-  netId: string;
-  name: string;
-  role: string;
-  absences: number;
-  attendanceByEventId: Record<string, AttendanceMemberStatus>;
-};
-
-export type AttendanceRoster = {
-  events: AttendanceEvent[];
-  members: AttendanceRosterMember[];
-};
-
-export type MemberAttendance = {
-  semester: AttendanceSemester;
-  totals: {
-    present: number;
-    absent: number;
-    excused: number;
-  };
-  history: Array<{
-    event: AttendanceEvent;
-    status: AttendanceMemberStatus;
-    note?: string;
-  }>;
-};
-
-export type CreateSemesterInput = Pick<AttendanceSemester, 'name' | 'startDate' | 'endDate'>;
-
-export type CreateEventInput = Pick<AttendanceEvent, 'semesterId' | 'date' | 'label'>;
-
-export type UpdateEventInput = Partial<
-  Pick<AttendanceEvent, 'date' | 'label' | 'status' | 'codeWord'>
->;
-
-export type CheckInInput = {
-  codeWord: string;
-  latitude?: number;
-  longitude?: number;
-  accuracy?: number;
-};
-
-export type UpdateMemberAttendanceInput = {
-  status: AttendanceMemberStatus;
-  note?: string;
-};
+export type {
+  AttendanceSemester,
+  AttendanceEventStatus,
+  AttendanceMemberStatus,
+  AttendanceEvent,
+  AttendanceSummary,
+  AttendanceRosterMember,
+  AttendanceRoster,
+  MemberAttendance,
+  CreateSemesterInput,
+  CreateEventInput,
+  UpdateEventInput,
+  AttendanceLocation,
+  CheckInInput,
+  UpdateMemberAttendanceInput
+} from 'common-types/attendance';
 
 export class AttendanceAPI {
   static async listSemesters(): Promise<AttendanceSemester[]> {
@@ -98,6 +45,19 @@ export class AttendanceAPI {
     if (data?.error || !data?.semester) {
       throw new Error(data?.error || 'Could not create the semester.');
     }
+    return data.semester;
+  }
+
+  static async updateSemester(
+    semesterId: string,
+    input: Partial<CreateSemesterInput>
+  ): Promise<AttendanceSemester> {
+    const { data } = await APIWrapper.patch(
+      `${backendURL}/attendance/semesters/${encodeURIComponent(semesterId)}`,
+      input
+    );
+    if (data?.error || !data?.semester)
+      throw new Error(data?.error || 'Could not update the semester.');
     return data.semester;
   }
 

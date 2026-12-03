@@ -5,6 +5,7 @@ import admin from 'firebase-admin';
 import * as winston from 'winston';
 import * as expressWinston from 'express-winston';
 import TecConfigDao from './dao/TecConfigDao';
+import * as attendance from './API/attendanceAPI';
 import { app as adminApp, env } from './firebase';
 import PermissionsManager from './utils/permissionsManager';
 import {
@@ -188,6 +189,8 @@ app.use(express.json({ limit: '50mb' }));
 
 app.use(
   expressWinston.logger({
+    // Attendance requests can contain a check-in code, coordinates, or a private edit note.
+    ignoreRoute: (req) => req.path.split('/').includes('attendance'),
     transports: [new winston.transports.Console()],
     format: winston.format.combine(
       winston.format.colorize(),
@@ -227,6 +230,7 @@ const loginCheckedHandler =
     }
     if (env === 'staging' && !(await PermissionsManager.isAdmin(user))) {
       res.status(401).json({ error: 'Only admins users have permissions to the staging API!' });
+      return;
     }
     try {
       res.status(200).send(await handler(req, user));
@@ -263,6 +267,18 @@ const loginCheckedPatch = (
   path: string,
   handler: (req: Request, user: IdolMember) => Promise<Record<string, unknown>>
 ) => router.patch(path, loginCheckedHandler(handler));
+
+// Attendance
+loginCheckedGet('/attendance/semesters', attendance.listSemesters);
+loginCheckedPost('/attendance/semesters', attendance.createSemester);
+loginCheckedPatch('/attendance/semesters/:id', attendance.updateSemester);
+loginCheckedGet('/attendance/semesters/:id/summary', attendance.getSummary);
+loginCheckedPost('/attendance/events', attendance.createEvent);
+loginCheckedPatch('/attendance/events/:id', attendance.updateEvent);
+loginCheckedPost('/attendance/events/:id/check-in', attendance.checkIn);
+loginCheckedGet('/attendance/events/:id/roster', attendance.getRoster);
+loginCheckedPatch('/attendance/events/:id/members/:userId', attendance.editMember);
+loginCheckedGet('/attendance/me', attendance.getMyAttendance);
 
 // Members
 router.get('/member', async (req, res) => {
