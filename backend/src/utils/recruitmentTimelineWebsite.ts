@@ -20,6 +20,31 @@ export type WebsiteRecruitmentEvent = {
 };
 
 const cycles: Cycle[] = ['freshmen', 'upperclassmen', 'spring'];
+const monthNumbers: Record<string, number> = {
+  January: 1,
+  February: 2,
+  March: 3,
+  April: 4,
+  May: 5,
+  June: 6,
+  July: 7,
+  August: 8,
+  September: 9,
+  October: 10,
+  November: 11,
+  December: 12
+};
+
+const toISODate = (date: string, fallRecruitmentYear: number): string => {
+  const match = date.match(
+    /^(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})/
+  );
+  if (!match) throw new Error(`Cannot infer an ISO date from "${date}".`);
+
+  const month = monthNumbers[match[1]];
+  const year = month >= 8 ? fallRecruitmentYear : fallRecruitmentYear + 1;
+  return `${year}-${String(month).padStart(2, '0')}-${match[2].padStart(2, '0')}`;
+};
 
 const formatDisplayDate = (startDate: string): string =>
   new Intl.DateTimeFormat('en-US', {
@@ -28,12 +53,47 @@ const formatDisplayDate = (startDate: string): string =>
     timeZone: 'UTC'
   }).format(new Date(`${startDate}T00:00:00Z`));
 
+const formatDateRange = (startDate: string, endDate: string): string => {
+  const startMonth = startDate.split(' ')[0];
+  const endDay = endDate.startsWith(`${startMonth} `)
+    ? endDate.slice(startMonth.length + 1)
+    : endDate;
+  return `${startDate}-${endDay}`;
+};
+
+export const toStoredRecruitmentEvent = (
+  websiteEvent: WebsiteRecruitmentEvent,
+  fallRecruitmentYear: number
+): Omit<RecruitmentTimelineEvent, 'id' | 'order'> => {
+  const event: Omit<RecruitmentTimelineEvent, 'id' | 'order'> = { ...websiteEvent };
+
+  cycles.forEach((cycle) => {
+    const eventDate = websiteEvent[cycle];
+    if (!eventDate) return;
+
+    const { date, endDate, ...details } = eventDate;
+    const startDate = toISODate(date, fallRecruitmentYear);
+    event[cycle] = {
+      ...details,
+      date: endDate ? formatDateRange(formatDisplayDate(startDate), endDate) : date,
+      startDate,
+      ...(endDate ? { endDate: toISODate(endDate, fallRecruitmentYear) } : {})
+    };
+  });
+
+  return event;
+};
+
 const toWebsiteEventDate = (eventDate?: RecruitmentEventDate): WebsiteEventDate | undefined => {
   if (!eventDate) return undefined;
 
+  const endDate = eventDate.endDate ? formatDisplayDate(eventDate.endDate) : undefined;
   return {
-    date: eventDate.date,
-    ...(eventDate.endDate ? { endDate: formatDisplayDate(eventDate.endDate) } : {}),
+    date:
+      endDate && eventDate.startDate
+        ? formatDateRange(formatDisplayDate(eventDate.startDate), endDate)
+        : eventDate.date,
+    ...(endDate ? { endDate } : {}),
     isTentative: eventDate.isTentative,
     ...(eventDate.time ? { time: eventDate.time } : {})
   };
