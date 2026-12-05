@@ -16,18 +16,23 @@ import {
   Input,
   Modal,
   ModalClose,
-  Pill,
   Select,
   Textarea
 } from '../../design-system-2026/components';
 import { AttendanceAPI, AttendanceMemberStatus } from '../../API/AttendanceAPI';
+import { useSelf } from '../../components/Common/FirestoreDataProvider';
 import { currentLocation, useAttendance } from './useAttendance';
 import styles from './Attendance.module.css';
 
 type AttendanceStatus = AttendanceMemberStatus | 'future';
 type EditTarget = { rowId: string; eventId: string } | null;
-const formatAttendanceDate = (date: string) =>
-  new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const formatAttendanceDate = (date: string, format: 'short' | 'long' = 'short') =>
+  new Date(`${date}T12:00:00`).toLocaleDateString(
+    'en-US',
+    format === 'long'
+      ? { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }
+      : { month: 'short', day: 'numeric' }
+  );
 
 const statusOptions = [
   { value: 'present', label: 'Present' },
@@ -182,7 +187,7 @@ export function AttendanceTracker(): JSX.Element {
   const startAttendance = () =>
     run(async () => {
       if (codeWord == '') {
-        return
+        return;
         //IMPLEMENT THIS ERROR
       }
       const event = await AttendanceAPI.updateEvent(startDate, {
@@ -210,7 +215,9 @@ export function AttendanceTracker(): JSX.Element {
   return (
     <div data-idol-redesign className={`${styles.page} ${styles.adminPage}`}>
       {feedback}
-      {loading && <p role="status">Loading attendance…</p>}
+      {/* {loading &&  <Card className={styles.attendanceMessageCard}>
+          <p role="status">Loading attendance…</p>
+        </Card>} */}
       <div className={styles.pageHeader}>
         <div>
           <h1>Attendance Tracker</h1>
@@ -266,8 +273,7 @@ export function AttendanceTracker(): JSX.Element {
               <span>Attendance is open</span>
             </div>
             <div className={styles.activeSessionCode}>
-              {(opened?.id === activeSession.id ? opened.word : undefined)?.toUpperCase() ??
-                '--'}
+              {(opened?.id === activeSession.id ? opened.word : undefined)?.toUpperCase() ?? '--'}
             </div>
             <div className={styles.activeSessionLabel}>Code word</div>
           </section>
@@ -643,10 +649,14 @@ export function AttendanceTracker(): JSX.Element {
 
 export function AttendanceMember(): JSX.Element {
   const [code, setCode] = useState('');
+  const firstName = useSelf()?.firstName.trim();
   const { semester, setSemester, semesters, data, error, loading, busy, run, retry } =
     useAttendance(AttendanceAPI.getMyAttendance);
   const session = data?.history.find((h) => h.event.status === 'open');
   const checkedIn = session?.status === 'present';
+  const sessionDate = session && (
+    <time dateTime={session.event.date}>{formatAttendanceDate(session.event.date, 'long')}</time>
+  );
   const submit = () =>
     run(async () => {
       if (!session) return;
@@ -682,37 +692,61 @@ export function AttendanceMember(): JSX.Element {
           </button>
         </p>
       )}
-      {loading && <p role="status">Loading attendance…</p>}
+      {loading &&  <Card className={styles.attendanceMessageCard}>
+          <p role="status">Loading attendance…</p>
+        </Card>}
       {session ? (
-        <Card className={styles.openAttendanceCard}>
-          <div className={styles.openAttendanceHeader}>
-            <Pill color="green">{checkedIn ? 'Attendance recorded' : 'Attendance is open'}</Pill>
-          </div>
-          <div className={styles.openAttendanceBody}>
-            <strong>{formatAttendanceDate(session.event.date)}</strong>
-            <Input
-              id="member-code-word"
-              label="Code word"
-              placeholder="Enter the code word shared at all hands"
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-            />
-            <div className={styles.checkInFooter}>
-              <span>{checkedIn ? 'You are checked in.' : 'Location will be included'}</span>
-              <Button
-                icon={<CheckIcon size={16} aria-hidden="true" />}
-                disabled={busy || !code.trim() || checkedIn}
-                onClick={submit}
-              >
-                Check in
-              </Button>
+        <Card
+          className={styles.openAttendanceCard}
+          header={
+            <span className={styles.openAttendanceHeader}>
+              <span className={styles.activeSessionDot} aria-hidden="true" />
+              Attendance is open
+            </span>
+          }
+        >
+          {checkedIn ? (
+            <div className={styles.checkInConfirmation} role="status">
+              <span className={styles.confirmedIcon} aria-hidden="true" />
+              <h2>{firstName ? `You’re all set, ${firstName}!` : 'You’re all set!'}</h2>
+              <p>Marked present for {sessionDate}.</p>
             </div>
-          </div>
+          ) : (
+            <form
+              className={styles.checkInForm}
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!busy && code.trim()) submit();
+              }}
+            >
+              {sessionDate}
+              <Input
+                id="member-code-word"
+                label="Code word"
+                placeholder="Enter the code word shared at all hands"
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+              />
+              <div className={styles.checkInFooter}>
+                <span>Location will be included</span>
+                <Button
+                  type="submit"
+                  icon={<span className={styles.checkInIcon} aria-hidden="true" />}
+                  disabled={busy || !code.trim()}
+                >
+                  Check in
+                </Button>
+              </div>
+            </form>
+          )}
         </Card>
       ) : (
-        !loading && !error && <Card className={styles.openAttendanceCard}>
-          <p>No open attendance session.</p>
-        </Card>
+        !loading &&
+        !error && (
+          <Card className={styles.noOpenAttendanceCard}>
+            <p>No open attendance session.</p>
+          </Card>
+        )
       )}
       <div className={styles.memberGrid}>
         <Card header="Your semester" className={styles.semesterCard}>

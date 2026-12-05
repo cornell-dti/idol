@@ -32,7 +32,6 @@
 
 .statisticsCard,
 .overviewCard,
-.openAttendanceCard,
 .memberGrid {
   width: 100%;
   max-width: 768px;
@@ -466,26 +465,46 @@
 }
 
 .openAttendanceCard {
+  --idol-bg-card-layer: color-mix(in srgb, var(--idol-success-default) 10%, var(--idol-bg-card));
+
   width: min(100%, 768px);
-  padding: 0 3px 3px;
-  background: #e5f5f0;
-  border-color: rgba(0, 153, 102, 0.2);
-  margin-bottom: 48px;
+  margin: 0 auto 48px;
+}
+
+.attendanceMessageCard, .noOpenAttendanceCard {
+  width: min(100%, 768px);
+  margin: 0 auto 48px;
 }
 
 .openAttendanceHeader {
-  min-height: 35px;
-  padding: 8px 12px 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--idol-success-default);
 }
 
-.openAttendanceBody {
+.openAttendanceHeader .activeSessionDot {
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.checkInForm,
+.checkInConfirmation {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid rgba(0, 153, 102, 0.2);
-  border-radius: 12px;
-  background: var(--idol-bg-default);
+  font: var(--idol-type-label-default);
+  letter-spacing: var(--idol-type-label-default-tracking);
+}
+
+.checkInForm {
+  gap: 15px;
+}
+
+.checkInForm label[for='member-code-word']:first-child {
+  color: var(--idol-fg-dimmer);
+  font: var(--idol-type-label-small);
+  letter-spacing: var(--idol-type-label-small-tracking);
 }
 
 .checkInFooter {
@@ -493,6 +512,46 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.checkInConfirmation {
+  gap: 8px;
+}
+
+.checkInConfirmation h2 {
+  margin: 0;
+  font: var(--idol-type-heading-3);
+  letter-spacing: var(--idol-type-heading-3-tracking);
+}
+
+.checkInConfirmation p {
+  margin: 0;
+  color: var(--idol-fg-dimmer);
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.checkInConfirmation time {
+  color: var(--idol-fg-default);
+}
+
+.checkInIcon,
+.confirmedIcon {
+  display: block;
+  flex: none;
+  background-color: currentColor;
+}
+
+.checkInIcon {
+  width: 16px;
+  height: 16px;
+  mask: url('/redesign/attendance/check-in.svg') center no-repeat;
+}
+
+.confirmedIcon {
+  width: 24px;
+  height: 24px;
+  mask: url('/redesign/attendance/check-confirmed.svg') center no-repeat;
 }
 
 .memberGrid {

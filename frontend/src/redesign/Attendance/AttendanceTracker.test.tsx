@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/extend-expect';
-import { AttendanceAPI } from '../../API/AttendanceAPI';
+import { AttendanceAPI, MemberAttendance } from '../../API/AttendanceAPI';
 import { AttendanceMember, AttendanceTracker } from './AttendanceTracker';
 
 jest.mock('../../API/AttendanceAPI', () => ({
@@ -11,6 +11,9 @@ jest.mock('../../API/AttendanceAPI', () => ({
     checkIn: jest.fn(),
     updateEvent: jest.fn()
   }
+}));
+jest.mock('../../components/Common/FirestoreDataProvider', () => ({
+  useSelf: () => ({ firstName: 'Clément' })
 }));
 const api = AttendanceAPI as jest.Mocked<typeof AttendanceAPI>;
 const semester = {
@@ -48,6 +51,53 @@ beforeEach(() => {
   });
 });
 
+test.each(['open', 'closed'] as const)(
+  'member keeps loading until the %s session response arrives',
+  async (status) => {
+    let resolveAttendance!: (attendance: MemberAttendance) => void;
+    api.getMyAttendance.mockReturnValue(
+      new Promise((resolve) => {
+        resolveAttendance = resolve;
+      })
+    );
+    const { container } = render(<AttendanceMember />);
+    const messages: string[] = [];
+    const observer = new MutationObserver((records) => {
+      records.forEach((record) => {
+        record.addedNodes.forEach((node) => messages.push(node.textContent ?? ''));
+        if (record.type === 'characterData') messages.push(record.oldValue ?? '');
+      });
+    });
+    observer.observe(container, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      characterDataOldValue: true
+    });
+
+    try {
+      await waitFor(() => expect(api.getMyAttendance).toHaveBeenCalledWith(semester.id));
+      expect(screen.getByText('Loading attendance…')).toBeVisible();
+      expect(messages.join(' ')).not.toContain('No open attendance session.');
+
+      resolveAttendance({
+        semester,
+        totals: { present: 0, absent: 0, excused: 0 },
+        history: [{ event: { ...event, status }, status: null }]
+      });
+
+      expect(
+        await screen.findByText(
+          status === 'open' ? 'Attendance is open' : 'No open attendance session.'
+        )
+      ).toBeVisible();
+      expect(screen.queryByText('Loading attendance…')).toBeNull();
+    } finally {
+      observer.disconnect();
+    }
+  }
+);
+
 test('member submits browser coordinates and sees confirmation only after the server accepts', async () => {
   const history = {
     semester,
@@ -67,11 +117,20 @@ test('member submits browser coordinates and sees confirmation only after the se
     });
   render(<AttendanceMember />);
   fireEvent.change(await screen.findByLabelText('Code word'), { target: { value: 'waffle' } });
+  expect(screen.getByText('Attendance is open')).toBeVisible();
+  expect(screen.getByText('Saturday, October 10, 2026')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Check in' }));
   expect(await screen.findByText('Incorrect code word.', { exact: false })).toBeVisible();
-  expect(screen.queryByText('Attendance recorded')).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'You’re all set, Clément!' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Check in' }));
-  expect(await screen.findByText('Attendance recorded')).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'You’re all set, Clément!' })).toBeVisible();
+  const confirmation = screen.getByRole('heading', {
+    name: 'You’re all set, Clément!'
+  }).parentElement;
+  expect(confirmation).toHaveTextContent('Marked present for Saturday, October 10, 2026.');
+  expect(screen.getByText('Attendance is open')).toBeVisible();
+  expect(screen.queryByLabelText('Code word')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Check in' })).toBeNull();
   expect(AttendanceAPI.checkIn).toHaveBeenCalledWith(event.id, {
     codeWord: 'waffle',
     latitude: 42,

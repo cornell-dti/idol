@@ -29,31 +29,30 @@ export async function currentLocation(): Promise<AttendanceLocation> {
 }
 
 export function useAttendance<T>(load: (id: string) => Promise<T>) {
-  const [semesters, setSemesters] = useState<AttendanceSemester[]>([]);
-  const [semester, setSemester] = useState('');
+  const [{ semesters, semester }, setSelection] = useState<{
+    semesters?: AttendanceSemester[];
+    semester: string;
+  }>({ semester: '' });
   const [result, setResult] = useState<{ id: string; data: T }>();
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [revision, refresh] = useState(0);
+  const loading = !error && (!semesters || (Boolean(semester) && result?.id !== semester));
+  const setSemester = (id: string) => setSelection((selection) => ({ ...selection, semester: id }));
   useEffect(() => {
     let current = true;
     AttendanceAPI.listSemesters()
       .then((list) => {
         if (current) {
-          setSemesters(list);
-          setSemester(
-            (selected) => selected || (list.find((s) => s.isActive) ?? list[0])?.id || ''
-          );
-          setLoading(false);
+          setSelection((selection) => ({
+            semesters: list,
+            semester: selection.semester || (list.find((s) => s.isActive) ?? list[0])?.id || ''
+          }));
         }
       })
       .catch((e) => {
-        if (current) {
-          setError(e.message);
-          setLoading(false);
-        }
+        if (current) setError(e.message);
       });
     return () => {
       current = false;
@@ -70,13 +69,9 @@ export function useAttendance<T>(load: (id: string) => Promise<T>) {
       } catch (e) {
         if (current) setError(e instanceof Error ? e.message : 'Could not load attendance.');
       } finally {
-        if (current) {
-          setLoading(false);
-          timer = setTimeout(read, 20000);
-        }
+        if (current) timer = setTimeout(read, 20000);
       }
     };
-    setLoading(true);
     read();
     return () => {
       current = false;
@@ -103,7 +98,7 @@ export function useAttendance<T>(load: (id: string) => Promise<T>) {
     refresh((n) => n + 1);
   }, []);
   return {
-    semesters,
+    semesters: semesters ?? [],
     semester,
     setSemester,
     data: result?.id === semester ? result.data : undefined,
