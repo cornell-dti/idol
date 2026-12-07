@@ -465,14 +465,11 @@ export const sendMemberInterviewInvite = async (
   slot: InterviewSlot,
   threadId?: string
 ) => {
-  // With a threadId, send as a reply so Gmail groups it into the lead's summary thread.
-  const threadOptions = threadId
-    ? {
-        subject: `Re: ${leadThreadSubject(scheduler)}`,
-        inReplyTo: threadId,
-        references: threadId
-      }
-    : { subject: `[Cornell DTI] Interview Confirmation` };
+  const threadOptions = leadThreadOptions(
+    scheduler,
+    threadId,
+    `[Cornell DTI] Interview Confirmation`
+  );
   const { dateString, startTimeString, endTimeString } = formatInterviewDateTime(slot, scheduler);
 
   const text = `Hello!
@@ -509,6 +506,19 @@ const leadThreadSubject = (scheduler: InterviewScheduler) =>
   `[Cornell DTI] Your Interviews - ${scheduler.name}`;
 
 /**
+ * With a threadId, makes an email a reply so Gmail groups it into the lead's summary thread.
+ * Without one, the email is sent on its own with the given subject.
+ */
+const leadThreadOptions = (scheduler: InterviewScheduler, threadId?: string, subject = '') =>
+  threadId
+    ? {
+        subject: `Re: ${leadThreadSubject(scheduler)}`,
+        inReplyTo: threadId,
+        references: threadId
+      }
+    : { subject };
+
+/**
  * Send a lead one email listing every interview they are leading. This starts a thread
  * that the calendar invites for each interview are sent as replies to.
  * @param email - The lead's email
@@ -534,7 +544,7 @@ export const sendLeadInterviewSummary = async (
 
   const text = `Hello!
 
-Here are the ${slots.length} interviews you are leading for ${scheduler.name}. A calendar invite for each one will follow in this thread.
+Here are the ${slots.length} ${slots.length === 1 ? 'interview' : 'interviews'} you are leading for ${scheduler.name}. A calendar invite for each one will follow in this thread.
 
 ${interviews}
 
@@ -561,9 +571,10 @@ Cornell DTI`;
 export const sendMemberInterviewCancellation = async (
   email: string,
   scheduler: InterviewScheduler,
-  slot: InterviewSlot
+  slot: InterviewSlot,
+  threadId?: string
 ) => {
-  const subject = `[Cornell DTI] Interview Cancelled`;
+  const threadOptions = leadThreadOptions(scheduler, threadId, `[Cornell DTI] Interview Cancelled`);
   const { dateString, startTimeString } = formatInterviewDateTime(slot, scheduler);
 
   const text = `Hello!
@@ -582,7 +593,7 @@ Cornell DTI`;
   return sendEmail({
     from: 'dti.idol.github.bot@gmail.com',
     to: email,
-    subject,
+    ...threadOptions,
     text,
     alternatives: [
       {
