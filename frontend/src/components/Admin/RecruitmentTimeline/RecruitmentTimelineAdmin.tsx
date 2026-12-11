@@ -574,7 +574,9 @@ const RecruitmentTimelineAdmin = (): JSX.Element => {
                 <Card.Header>{event.title}</Card.Header>
                 <Card.Meta className={styles.eventMeta}>
                   <span>
-                    {cycleDate?.date}
+                    {cycleDate?.endDate
+                      ? formatEventDate(cycleDate.startDate, cycleDate.endDate, cycleDate.date)
+                      : cycleDate?.date}
                     {cycleDate?.time ? `, ${cycleDate.time}` : ''}
                     {cycleDate?.isTentative ? ' (tentative)' : ''}
                   </span>
