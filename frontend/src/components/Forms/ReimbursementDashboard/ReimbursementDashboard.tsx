@@ -13,6 +13,7 @@ const ReimbursementDashboard: React.FC = () => {
   const [teams, setTeams] = useState<ReimbursementTeam[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitOpen, setSubmitOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -43,20 +44,43 @@ const ReimbursementDashboard: React.FC = () => {
     // Detail view comes later.
   };
 
+  const handleEdit = (requestId: string) => {
+    setEditingId(requestId);
+    setSubmitOpen(true);
+  };
+
   const handleViewAll = () => {
     // "View all" page comes later.
   };
 
+  const handleModalClose = () => {
+    setSubmitOpen(false);
+    setEditingId(null);
+  };
+
   const handleRequestSubmitted = () => {
     setSubmitOpen(false);
+    setEditingId(null);
     loadData();
   };
+
+  const editingRequest = useMemo(
+    () => requests.find((r) => r.requestId === editingId) ?? null,
+    [requests, editingId]
+  );
 
   return (
     <div className={styles.page}>
       <header className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>Requestor Dashboard</h1>
-        <Button primary className={styles.submitButton} onClick={() => setSubmitOpen(true)}>
+        <Button
+          primary
+          className={styles.submitButton}
+          onClick={() => {
+            setEditingId(null);
+            setSubmitOpen(true);
+          }}
+        >
           Submit new request
         </Button>
       </header>
@@ -73,15 +97,21 @@ const ReimbursementDashboard: React.FC = () => {
               <p>You are not assigned to any reimbursement team.</p>
             </section>
           )}
-          <RequestsTable requests={requests} onView={handleView} onViewAll={handleViewAll} />
+          <RequestsTable
+            requests={requests}
+            onView={handleView}
+            onEdit={handleEdit}
+            onViewAll={handleViewAll}
+          />
         </div>
       )}
 
       <SubmitRequestModal
         open={submitOpen}
-        onClose={() => setSubmitOpen(false)}
+        onClose={handleModalClose}
         onSubmitted={handleRequestSubmitted}
         teams={myTeams}
+        editingRequest={editingRequest}
       />
     </div>
   );
