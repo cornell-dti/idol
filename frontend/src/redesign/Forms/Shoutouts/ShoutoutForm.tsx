@@ -21,7 +21,6 @@ export default function ShoutoutForm({ user, members, onSent }: Props): JSX.Elem
   const [recipient, setRecipient] = useState('');
   const [message, setMessage] = useState('');
   const [tags, setTags] = useState<string[]>([]);
-  const [showTags, setShowTags] = useState(false);
   const [anonymous, setAnonymous] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
@@ -88,7 +87,6 @@ export default function ShoutoutForm({ user, members, onSent }: Props): JSX.Elem
       setRecipient('');
       setMessage('');
       setTags([]);
-      setShowTags(false);
       setAnonymous(true);
       setFile(null);
       setAttempted(false);
