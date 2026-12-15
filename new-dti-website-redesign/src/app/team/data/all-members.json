@@ -1,30 +1,31 @@
 [
   {
-    "hometown": "Winter Haven, FL",
-    "netid": "aa2732",
-    "role": "developer",
-    "website": null,
-    "about": "Hey! I'm Abrar, and I am interested in a bunch of different things. Some of my interests include astronomy, high performance computing, gymming, playing the viola, and learning languages.",
     "doubleMajor": "Physics",
-    "college": "cas",
     "firstName": "Abrar",
-    "pronouns": "he/him",
-    "major": "Computer Science",
-    "semesterJoined": "Fall 2025",
-    "github": "https://github.com/abrar-amin",
+    "graduation": "May 2028",
+    "minor": null,
     "roleDescription": "Developer",
-    "subteams": [
-      "redi"
-    ],
+    "github": "https://github.com/abrar-amin",
+    "email": "aa2732@cornell.edu",
+    "hometown": "Winter Haven, FL",
+    "lastName": "Amin",
     "formerSubteams": [
       "incubator"
     ],
-    "coffeeChatLink": null,
-    "email": "aa2732@cornell.edu",
-    "graduation": "May 2028",
+    "website": null,
     "linkedin": "https://www.linkedin.com/in/abrar--amin/",
-    "lastName": "Amin",
-    "minor": null
+    "subteams": [
+      "redi",
+      "leads"
+    ],
+    "netid": "aa2732",
+    "semesterJoined": "Fall 2025",
+    "college": "cas",
+    "pronouns": "he/him",
+    "coffeeChatLink": null,
+    "about": "Hey! I'm Abrar, and I am interested in a bunch of different things. Some of my interests include astronomy, high performance computing, gymming, playing the viola, and learning languages.",
+    "major": "Computer Science",
+    "role": "developer"
   },
   {
     "email": "aep227@cornell.edu",
@@ -78,29 +79,30 @@
     "about": ""
   },
   {
+    "formerSubteams": [],
+    "graduation": "2028",
+    "doubleMajor": "Economics",
+    "email": "ak2835@cornell.edu",
+    "minor": null,
+    "subteams": [
+      "curaise",
+      "leads"
+    ],
+    "website": null,
+    "pronouns": "she/her",
+    "hometown": "Hong Kong",
+    "role": "business",
+    "github": null,
     "firstName": "Angela",
     "lastName": "Koo",
-    "netid": "ak2835",
-    "website": null,
-    "email": "ak2835@cornell.edu",
-    "github": null,
-    "college": "cas",
-    "subteams": [
-      "curaise"
-    ],
-    "roleDescription": "Business",
-    "formerSubteams": [],
     "linkedin": null,
-    "pronouns": "she/her",
-    "semesterJoined": "Spring 2026",
-    "graduation": "2028",
     "major": "Information Science",
-    "minor": null,
-    "doubleMajor": "Economics",
+    "college": "cas",
+    "about": "PMM on CURaise",
+    "roleDescription": "Business",
+    "semesterJoined": "Spring 2026",
     "coffeeChatLink": null,
-    "role": "business",
-    "hometown": "Hong Kong",
-    "about": "PMM on CURaise"
+    "netid": "ak2835"
   },
   {
     "firstName": "Adi",
@@ -435,9 +437,7 @@
   {
     "website": null,
     "major": "Information Science",
-    "subteams": [
-      "leads"
-    ],
+    "subteams": [],
     "netid": "cl2683",
     "formerSubteams": [
       "cornellgo"
@@ -487,32 +487,33 @@
     "minor": null
   },
   {
+    "major": "Information Science",
     "github": "https://github.com/clementroze",
-    "netid": "cpr58",
+    "pronouns": "he/him",
+    "about": "Hi! I’m Clément, a sophomore studying Info Sci with a concentration in UX Design.\n\nI’m passionate about all things design – I’ll happily debate Helvetica vs. Inter, obsess over CSS pseudo-elements, or rave about my favorite Figma shortcuts. I believe great design should be both accessible and beautiful, so you’ll often find me deep-diving into the latest ARIA specs or dissecting the visual details that make an interface feel just right.\n\nWhen I’m not up at 4 a.m. fine-tuning pixels, I’m probably playing piano or ping pong (though not at the same time). And if I have some time after that, I’m also a big fan of reading the news!\n\nFeel free to reach out; I love meeting new people! :)\n\n",
+    "graduation": "May 2028",
+    "doubleMajor": null,
     "subteams": [
-      "idol"
+      "idol",
+      "leads"
     ],
-    "linkedin": "https://www.linkedin.com/in/clementroze/",
+    "website": "https://clementroze.com/",
+    "netid": "cpr58",
+    "role": "designer",
+    "semesterJoined": "Fall 2024",
+    "coffeeChatLink": null,
+    "roleDescription": "Designer",
+    "email": "cpr58@cornell.edu",
     "formerSubteams": [
       "incubator",
       "redi"
     ],
-    "graduation": "May 2028",
+    "firstName": "Clément",
+    "linkedin": "https://www.linkedin.com/in/clementroze/",
     "hometown": "New York City",
-    "website": "https://clementroze.com/",
-    "role": "designer",
-    "about": "Hi! I’m Clément, a sophomore studying Info Sci with a concentration in UX Design.\n\nI’m passionate about all things design – I’ll happily debate Helvetica vs. Inter, obsess over CSS pseudo-elements, or rave about my favorite Figma shortcuts. I believe great design should be both accessible and beautiful, so you’ll often find me deep-diving into the latest ARIA specs or dissecting the visual details that make an interface feel just right.\n\nWhen I’m not up at 4 a.m. fine-tuning pixels, I’m probably playing piano or ping pong (though not at the same time). And if I have some time after that, I’m also a big fan of reading the news!\n\nFeel free to reach out; I love meeting new people! :)\n\n",
-    "major": "Information Science",
     "college": "cas",
     "minor": null,
-    "roleDescription": "Designer",
-    "lastName": "Rozé",
-    "coffeeChatLink": null,
-    "semesterJoined": "Fall 2024",
-    "firstName": "Clément",
-    "doubleMajor": null,
-    "pronouns": "he/him",
-    "email": "cpr58@cornell.edu"
+    "lastName": "Rozé"
   },
   {
     "firstName": "Claudia",
@@ -538,31 +539,29 @@
     "about": "love all things music, philosophy and startups!"
   },
   {
-    "minor": null,
+    "college": "cals",
     "major": "Information Science",
-    "lastName": "Wang",
-    "semesterJoined": "Fall 2024",
+    "pronouns": "she/her",
+    "roleDescription": "Product Lead",
+    "github": null,
+    "about": "Helloo, I'm Carolyn! I'm a senior majoring in Information Science and Communication. I joined DTI my sophomore fall and was on CornellGO as a PM until I became Product Lead my junior spring! Feel free to reach out to coffee chat whenever :)",
+    "linkedin": "https://www.linkedin.com/in/carolyn-wang258",
+    "coffeeChatLink": null,
     "formerSubteams": [
       "cornellgo"
     ],
-    "netid": "cw945",
     "doubleMajor": "Communication",
-    "hometown": "Jericho, NY",
-    "email": "cw945@cornell.edu",
-    "college": "cals",
-    "firstName": "Carolyn",
-    "roleDescription": "Product Lead",
     "website": null,
-    "github": null,
-    "subteams": [
-      "leads"
-    ],
-    "role": "product-lead",
-    "linkedin": "https://www.linkedin.com/in/carolyn-wang258",
-    "pronouns": "she/her",
+    "minor": null,
+    "netid": "cw945",
+    "lastName": "Wang",
+    "hometown": "Jericho, NY",
     "graduation": "May 2027",
-    "coffeeChatLink": null,
-    "about": "Helloo, I'm Carolyn! I'm a senior majoring in Information Science and Communication. I joined DTI my sophomore fall and was on CornellGO as a PM until I became Product Lead my junior spring! Feel free to reach out to coffee chat whenever :)"
+    "semesterJoined": "Fall 2024",
+    "subteams": [],
+    "email": "cw945@cornell.edu",
+    "role": "product-lead",
+    "firstName": "Carolyn"
   },
   {
     "firstName": "Claire",
@@ -637,30 +636,28 @@
   },
   {
     "pronouns": "she/her",
-    "email": "drk229@cornell.edu",
-    "lastName": "Ku",
-    "github": null,
-    "doubleMajor": null,
-    "roleDescription": "Business Lead",
-    "subteams": [
-      "leads"
-    ],
-    "firstName": "Daphne",
     "graduation": "Spring 2028",
-    "minor": null,
-    "netid": "drk229",
-    "coffeeChatLink": null,
-    "semesterJoined": "Spring 2025",
-    "website": null,
+    "subteams": [],
     "linkedin": "https://www.linkedin.com/in/daphne-k-37b5bb26a/",
-    "major": "Information Science, Systems, and Technology",
-    "about": "Hi! I'm Daphne. I'm currently studying ISST and am interested in data science and product design. I hope to make a positive impact on DTI and contribute to this amazing community. If you'd like to coffee chat, feel free to email me at drk229@cornell.edu :)\n\nSome things about me: My hobbies include playing video games, golfing, and anything art related - and I'm always super down to try something new!",
-    "hometown": "Taipei, Taiwan",
-    "role": "business-lead",
+    "netid": "drk229",
     "formerSubteams": [
       "business"
     ],
-    "college": "eng"
+    "minor": null,
+    "roleDescription": "Business Lead",
+    "about": "Hi! I'm Daphne. I'm currently studying ISST and am interested in data science and product design. I hope to make a positive impact on DTI and contribute to this amazing community. If you'd like to coffee chat, feel free to email me at drk229@cornell.edu :)\n\nSome things about me: My hobbies include playing video games, golfing, and anything art related - and I'm always super down to try something new!",
+    "role": "business-lead",
+    "website": null,
+    "college": "eng",
+    "lastName": "Ku",
+    "semesterJoined": "Spring 2025",
+    "doubleMajor": null,
+    "major": "Information Science, Systems, and Technology",
+    "github": null,
+    "firstName": "Daphne",
+    "coffeeChatLink": null,
+    "email": "drk229@cornell.edu",
+    "hometown": "Taipei, Taiwan"
   },
   {
     "graduation": "Spring 2029",
@@ -743,86 +740,80 @@
     "pronouns": "she/her"
   },
   {
+    "role": "design-lead",
+    "graduation": "May 2027",
+    "about": "Hi everyone! I'm one of the design leads on DTI! I was previously a product designer on CURaise and I joined FA24. I'm from NYC, and I love to try new restaurants, watch tv shows, and collect blind box figurines. I also have a cute cat. Feel free to reach out!",
+    "subteams": [],
+    "college": "cas",
+    "netid": "em849",
     "email": "em849@cornell.edu",
-    "hometown": "Brooklyn, NY",
     "major": "Information Science",
+    "hometown": "Brooklyn, NY",
+    "doubleMajor": null,
     "semesterJoined": "Fall 2024",
-    "linkedin": "https://www.linkedin.com/in/evelyn-mai1/",
     "formerSubteams": [
       "curaise"
     ],
-    "graduation": "May 2027",
-    "subteams": [
-      "leads"
-    ],
-    "pronouns": "She/her",
-    "firstName": "Evelyn",
     "lastName": "Mai",
-    "college": "cas",
-    "role": "design-lead",
-    "roleDescription": "Design Lead",
-    "about": "Hi everyone! I'm one of the design leads on DTI! I was previously a product designer on CURaise and I joined FA24. I'm from NYC, and I love to try new restaurants, watch tv shows, and collect blind box figurines. I also have a cute cat. Feel free to reach out!",
-    "netid": "em849",
-    "website": null,
-    "github": null,
     "coffeeChatLink": "https://calendly.com/em849-cornell/30min?back=1&month=2025-01",
-    "doubleMajor": null,
-    "minor": null
+    "firstName": "Evelyn",
+    "pronouns": "She/her",
+    "minor": null,
+    "roleDescription": "Design Lead",
+    "github": null,
+    "website": null,
+    "linkedin": "https://www.linkedin.com/in/evelyn-mai1/"
   },
   {
-    "graduation": "2028",
-    "roleDescription": "Business Lead",
+    "pronouns": "she/her",
+    "semesterJoined": "Spring 2025",
+    "college": "cas",
+    "minor": null,
     "hometown": "Chicago",
-    "firstName": "Esperanza",
+    "netid": "er549",
+    "email": "er549@cornell.edu",
+    "subteams": [],
+    "roleDescription": "Business Lead",
     "doubleMajor": "Economics",
+    "firstName": "Esperanza",
+    "graduation": "2028",
+    "linkedin": "https://www.linkedin.com/in/esperanzarc/",
+    "website": null,
     "formerSubteams": [
       "business"
     ],
-    "linkedin": "https://www.linkedin.com/in/esperanzarc/",
-    "netid": "er549",
-    "subteams": [
-      "leads"
-    ],
-    "website": null,
-    "major": "Information Science",
-    "minor": null,
-    "github": null,
-    "email": "er549@cornell.edu",
-    "lastName": "Román Carrera",
-    "college": "cas",
     "coffeeChatLink": null,
-    "role": "business-lead",
-    "pronouns": "she/her",
-    "semesterJoined": "Spring 2025",
-    "about": "Heyy! My name is Esperanza and I'm a junior studying Information Science in CAS. I work with the business team as the social media manager 😊 This year I realized that I love matcha 🍵 but I also love music (rnb/hiphop the most), photography/videography, language learning (I speak Spanish, Portuguese, English, some Korean), and traveling. I'm also down to read books and listen to podcasts so let me know if you have any recs :)\nInstagram: @espie.v"
+    "lastName": "Román Carrera",
+    "about": "Heyy! My name is Esperanza and I'm a junior studying Information Science in CAS. I work with the business team as the social media manager 😊 This year I realized that I love matcha 🍵 but I also love music (rnb/hiphop the most), photography/videography, language learning (I speak Spanish, Portuguese, English, some Korean), and traveling. I'm also down to read books and listen to podcasts so let me know if you have any recs :)\nInstagram: @espie.v",
+    "github": null,
+    "major": "Information Science",
+    "role": "business-lead"
   },
   {
-    "subteams": [
-      "leads"
-    ],
+    "pronouns": "she/her",
+    "website": null,
+    "netid": "es999",
+    "major": "Computer Science",
+    "semesterJoined": "Fall 2024",
+    "college": "eng",
+    "hometown": "Paramus, NJ",
+    "doubleMajor": null,
+    "subteams": [],
+    "minor": null,
+    "coffeeChatLink": null,
     "lastName": "Shah",
+    "about": "Hi! Thanks for stopping by my profile :) \n\nA little about me: I'm a computer science student at Cornell, held leadership roles in SWE and HSC, and contributed to machine learning research in the PoRTaL lab, as well as machine learning research for diabetes in the US and India under Dr. Chebrolu. I also adore building intricate miniature models, singing, and Severance (the show). I'm down to chat about literally anything, so feel free to reach out!",
+    "firstName": "Esha",
+    "github": "https://github.com/shah-esha",
+    "graduation": "Dec 2026",
+    "email": "es999@cornell.edu",
+    "roleDescription": "Developer Lead",
+    "linkedin": "https://www.linkedin.com/in/esha-shah04",
     "formerSubteams": [
       "cornellgo",
       "idol"
     ],
-    "hometown": "Paramus, NJ",
-    "firstName": "Esha",
-    "roleDescription": "Developer Lead",
-    "pronouns": "she/her",
-    "minor": null,
-    "linkedin": "https://www.linkedin.com/in/esha-shah04",
-    "email": "es999@cornell.edu",
-    "major": "Computer Science",
-    "website": null,
-    "netid": "es999",
-    "role": "dev-lead",
-    "semesterJoined": "Fall 2024",
-    "college": "eng",
-    "github": "https://github.com/shah-esha",
-    "coffeeChatLink": null,
-    "doubleMajor": null,
-    "graduation": "Dec 2026",
-    "about": "Hi! Thanks for stopping by my profile :) \n\nA little about me: I'm a computer science student at Cornell, held leadership roles in SWE and HSC, and contributed to machine learning research in the PoRTaL lab, as well as machine learning research for diabetes in the US and India under Dr. Chebrolu. I also adore building intricate miniature models, singing, and Severance (the show). I'm down to chat about literally anything, so feel free to reach out!"
+    "role": "dev-lead"
   },
   {
     "firstName": "Esha",
@@ -848,31 +839,32 @@
     "linkedin": null
   },
   {
-    "github": null,
     "formerSubteams": [
       "cornellgo"
     ],
-    "email": "gsh76@cornell.edu",
-    "lastName": "Huang",
     "linkedin": "https://www.linkedin.com/in/g-racehuang/",
-    "firstName": "Grace",
+    "lastName": "Huang",
+    "minor": "Fashion Studies",
     "hometown": "Pittsburgh, PA",
+    "firstName": "Grace",
+    "email": "gsh76@cornell.edu",
+    "college": "cals",
+    "github": null,
     "roleDescription": "Business",
     "graduation": "May 2028",
-    "doubleMajor": null,
-    "pronouns": "she/her",
-    "subteams": [
-      "loop"
-    ],
     "website": null,
-    "semesterJoined": "Fall 2025",
-    "role": "business",
     "netid": "gsh76",
-    "coffeeChatLink": null,
-    "college": "cals",
-    "minor": "Fashion Studies",
+    "doubleMajor": null,
     "major": "Information Science",
-    "about": "Hi! I'm Grace, and I'm a PMM on Loop (previously CGO) exploring tech through biz, marketing, and design! When I have free time I'm either sewing, thrifting, out taking digi pics, or at the gym. I love sweet treats 😋Current fixations include: pistachio ice cream, almond croissants, and fudge-y chocolate-y lava cake with a scoop of vanilla ice cream. I'm down to literally talk about anything, so if you think I'm pretty cool, feel free to reach out!"
+    "semesterJoined": "Fall 2025",
+    "pronouns": "she/her",
+    "coffeeChatLink": null,
+    "role": "business",
+    "about": "Hi! I'm Grace, and I'm a PMM on Loop (previously CGO) exploring tech through biz, marketing, and design! When I have free time I'm either sewing, thrifting, out taking digi pics, or at the gym. I love sweet treats 😋Current fixations include: pistachio ice cream, almond croissants, and fudge-y chocolate-y lava cake with a scoop of vanilla ice cream. I'm down to literally talk about anything, so if you think I'm pretty cool, feel free to reach out!",
+    "subteams": [
+      "loop",
+      "leads"
+    ]
   },
   {
     "firstName": "Hailey",
@@ -898,31 +890,29 @@
     "linkedin": "https://www.linkedin.com/in/haileyyyoon/"
   },
   {
-    "email": "hyz4@cornell.edu",
-    "netid": "hyz4",
-    "website": null,
-    "college": "eng",
-    "role": "dev-lead",
     "linkedin": "https://www.linkedin.com/in/hannah-yunzi-zhou/",
-    "subteams": [
-      "leads"
-    ],
-    "firstName": "Hannah",
-    "lastName": "Zhou",
+    "netid": "hyz4",
+    "role": "dev-lead",
     "coffeeChatLink": "https://calendly.com/hyz4/interview",
-    "minor": "Artificial Intelligence",
-    "pronouns": "she/her",
     "major": "Computer Science",
-    "semesterJoined": "Spring 2024",
-    "graduation": "May 2027",
-    "roleDescription": "Developer Lead",
-    "hometown": "Holliston",
+    "email": "hyz4@cornell.edu",
+    "subteams": [],
+    "doubleMajor": null,
+    "lastName": "Zhou",
     "about": "I have four cats that I'm very allergic too. Interested in SWE, AI/ML & AI ethics. Also have some interested in accessibility. \nOutside of academics, I love to play games, draw, and every once in and a while I get a whole new obsession. ",
+    "firstName": "Hannah",
+    "semesterJoined": "Spring 2024",
+    "pronouns": "she/her",
     "github": "https://github.com/plumshum",
+    "minor": "Artificial Intelligence",
     "formerSubteams": [
       "courseplan"
     ],
-    "doubleMajor": null
+    "roleDescription": "Developer Lead",
+    "website": null,
+    "hometown": "Holliston",
+    "graduation": "May 2027",
+    "college": "eng"
   },
   {
     "firstName": "Ishika",
@@ -1019,31 +1009,32 @@
     "linkedin": "https://linkedin.com/in/jack-barillaro-b2b658307/"
   },
   {
-    "hometown": "Queens",
-    "minor": "Fashion Studies",
+    "netid": "jc3689",
+    "semesterJoined": "Fall 2025",
+    "doubleMajor": null,
+    "coffeeChatLink": null,
+    "about": "Hello! I am currently on the Design team for CornellGO, feel free to reach out if you want to talk or something! ",
+    "pronouns": "He/him",
+    "college": "eng",
+    "major": "Information Science, Systems, and Technology",
+    "role": "designer",
+    "graduation": "2028",
+    "subteams": [
+      "courseplan",
+      "leads"
+    ],
+    "website": null,
+    "roleDescription": "Designer",
+    "linkedin": "https://www.linkedin.com/in/jerrychen6/",
     "lastName": "Chen",
+    "minor": "Fashion Studies",
+    "hometown": "Queens",
+    "email": "jc3689@cornell.edu",
+    "firstName": "Jerry",
     "formerSubteams": [
       "cornellgo"
     ],
-    "linkedin": "https://www.linkedin.com/in/jerrychen6/",
-    "graduation": "2028",
-    "netid": "jc3689",
-    "pronouns": "He/him",
-    "roleDescription": "Designer",
-    "subteams": [
-      "courseplan"
-    ],
-    "semesterJoined": "Fall 2025",
-    "doubleMajor": null,
-    "github": null,
-    "coffeeChatLink": null,
-    "college": "eng",
-    "firstName": "Jerry",
-    "email": "jc3689@cornell.edu",
-    "website": null,
-    "major": "Information Science, Systems, and Technology",
-    "role": "designer",
-    "about": "Hello! I am currently on the Design team for CornellGO, feel free to reach out if you want to talk or something! "
+    "github": null
   },
   {
     "email": "jdk345@cornell.edu",
@@ -1655,31 +1646,32 @@
     "roleDescription": "Business Advisor"
   },
   {
-    "github": null,
-    "role": "developer",
+    "email": "pc745@cornell.edu",
     "college": "eng",
-    "minor": "English",
+    "lastName": "Choophungart",
+    "hometown": "Bangkok, Thailand",
+    "roleDescription": "Developer",
+    "linkedin": "https://www.linkedin.com/in/pchoop/",
     "formerSubteams": [
       "queuemein"
     ],
-    "netid": "pc745",
-    "linkedin": "https://www.linkedin.com/in/pchoop/",
-    "coffeeChatLink": null,
     "firstName": "Nadia",
-    "semesterJoined": "Spring 2025",
-    "subteams": [
-      "redi"
-    ],
-    "email": "pc745@cornell.edu",
-    "pronouns": "she/her/hers",
-    "doubleMajor": null,
-    "hometown": "Bangkok, Thailand",
-    "roleDescription": "Developer",
-    "lastName": "Choophungart",
+    "github": null,
+    "minor": "English",
+    "role": "developer",
+    "about": "Hihi! I'm from Bangkok, Thailand, and majoring in Computer Science (Eng) with intended minors in English and ORIE! I am really interested in how tech can be used for social good, as well as the intersection between design, CS, and business thinking. (Prev. PM @ Queue Me In). Currently a dev on Redi.\n\nIn my free time, I love photography (especially film!), music, and exploring new eats.",
     "major": "Computer Science",
     "graduation": "May 2028",
+    "doubleMajor": null,
+    "netid": "pc745",
+    "subteams": [
+      "redi",
+      "leads"
+    ],
     "website": null,
-    "about": "Hihi! I'm from Bangkok, Thailand, and majoring in Computer Science (Eng) with intended minors in English and ORIE! I am really interested in how tech can be used for social good, as well as the intersection between design, CS, and business thinking. (Prev. PM @ Queue Me In). Currently a dev on Redi.\n\nIn my free time, I love photography (especially film!), music, and exploring new eats."
+    "pronouns": "she/her/hers",
+    "coffeeChatLink": null,
+    "semesterJoined": "Spring 2025"
   },
   {
     "firstName": "Timothy",
@@ -1853,29 +1845,30 @@
     "linkedin": "https://www.linkedin.com/in/saadhashmi07/?isSelfProfile=true"
   },
   {
-    "graduation": "December 2027",
-    "website": null,
-    "hometown": "Edison, New Jersey",
-    "lastName": "Malladi",
-    "minor": "Business",
+    "about": "Hi everyone, I'm Sar! I'm a sophomore studying CS with minors in business and AI, and I'm currently an APM on DTI. :)",
     "coffeeChatLink": null,
-    "netid": "sm2883",
+    "semesterJoined": "Spring 2026",
+    "major": "Computer Science",
+    "doubleMajor": null,
     "pronouns": "she/her",
     "college": "eng",
+    "netid": "sm2883",
     "subteams": [
-      "redi"
+      "redi",
+      "leads"
     ],
     "roleDescription": "Product Manager",
-    "doubleMajor": null,
-    "major": "Computer Science",
     "email": "sm2883@cornell.edu",
-    "about": "Hi everyone, I'm Sar! I'm a sophomore studying CS with minors in business and AI, and I'm currently an APM on DTI. :)",
-    "semesterJoined": "Spring 2026",
-    "firstName": "Sarvagna",
-    "role": "pm",
     "linkedin": "https://www.linkedin.com/in/sarvagna-malladi/",
+    "website": null,
+    "lastName": "Malladi",
+    "hometown": "Edison, New Jersey",
+    "graduation": "December 2027",
+    "firstName": "Sarvagna",
     "formerSubteams": [],
-    "github": null
+    "github": null,
+    "role": "pm",
+    "minor": "Business"
   },
   {
     "lastName": "Adebowale",
@@ -1992,15 +1985,15 @@
     "college": "humec",
     "github": null,
     "hometown": "Long Island & Shanghai",
-    "website": "elisecheng.com",
     "minor": null,
     "major": "Design and Environmental Analysis",
     "doubleMajor": null,
     "graduation": "2030",
     "coffeeChatLink": null,
-    "about": "Hi! I'm Elise, one of the Events & Initiatives Coordinators! I'm passionate about exploring the intersection of art & business and discovering how the two can come together. In my free time, I enjoy trying out new restaurants/cafés and visiting art galleries whenever I get the chance. Feel free to reach out anytime!",
     "pronouns": "She/her",
-    "linkedin": null
+    "linkedin": null,
+    "website": null,
+    "about": "Hi! I'm Elise, one of the Events & Initiatives Coordinators! I'm passionate about exploring the intersection of art & business and discovering how the two can come together. I  also love trying out new restaurants/cafés and visiting art galleries, so let me know if you have any recommendations!"
   },
   {
     "netid": "xl966",
