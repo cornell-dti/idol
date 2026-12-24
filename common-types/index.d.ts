@@ -558,6 +558,11 @@ interface InterviewSlotEdit {
   applicant?: Applicant | null;
 }
 
+interface LeadConfirmationCounts {
+  readonly sent: number;
+  readonly failed: number;
+}
+
 interface StatusInstance {
   instanceName: string;
   statuses: InterviewStatus[];
